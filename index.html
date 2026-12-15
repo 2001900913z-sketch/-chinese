@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L2 華語智慧備課工作檯｜整合入口</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --pending-bg: #f1f5f9;
+      --pending-text: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 24px;
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tag.custom {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 780px;
+    }
+
+    main {
+      max-width: 1160px;
+      margin: 28px auto 72px;
+      padding: 0 24px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 28px 0 14px;
+    }
+
+    .section-header:first-child {
+      margin-top: 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .section-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card.ready:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+      border-color: #93c5fd;
+    }
+
+    .card.pending {
+      background: var(--surface-muted);
+      opacity: 0.85;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .status {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .status.live {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status.wip {
+      background: var(--pending-bg);
+      color: var(--pending-text);
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-desc {
+      margin: 0 0 16px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .card-link:hover {
+      background: #1e40af;
+    }
+
+    .card-disabled {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    footer {
+      max-width: 1160px;
+      margin: 36px auto 24px;
+      padding: 16px 24px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="tag-row">
+        <span class="tag">L2 華語備課系統</span>
+        <span class="tag custom">8 個模組整合入口</span>
+      </div>
+      <h1>華語智慧備課工作檯</h1>
+      <p class="subtitle">
+        整合生詞與語法簡報提示詞、視覺化表徵、教材分級比對、Information Gap 工作單及自主延伸教學工具，協助華語教師快速完成課前備課與課堂互動設計。
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-header">
+      <h2 class="section-title">一、 基礎必備教學模組（1–5）</h2>
+      <span class="section-note">涵蓋課堂生詞、語法、視覺表徵、分級比對與互動工作單</span>
+    </div>
+    <div id="coreGrid" class="grid"></div>
+
+    <div class="section-header">
+      <h2 class="section-title">二、 自創與加值教學模組（6–8）</h2>
+      <span class="section-note">針對 L2 華語學習痛點設計的自主工具與延伸備課模組</span>
+    </div>
+    <div id="customGrid" class="grid"></div>
+  </main>
+
+  <footer>
+    <span>L2 華語備課工作檯（HTML 模組集）</span>
+    <span>匿名測試版｜請依序點選各工具進行備課實測</span>
+  </footer>
+
+  <script>
+    // 只要將 ready 改為 true 並放上對應 index.html，卡片就會自動啟用
+    const coreTools = [
+      {
+        id: "01",
+        title: "生詞簡報製作提示詞生成器",
+        desc: "依單詞微循環（P-C-D-P-E）、詞性與難度錨點生成逐頁投影片腳本與低歧義視覺提示詞。",
+        url: "./tools/01-vocab-slide-prompt/index.html",
+        ready: true
+      },
+      {
+        id: "02",
+        title: "語法點簡報製作提示詞生成器",
+        desc: "針對目標語法點、功能、句型結構與常見偏誤，產出循序漸進的教學簡報提示詞。",
+        url: "./tools/02-grammar-slide-prompt/index.html",
+        ready: false
+      },
+      {
+        id: "03",
+        title: "生詞示意表徵圖／影片生成器",
+        desc: "協助轉化抽象詞彙、動作或情境為低歧義視覺描述與動態示範腳本，減少單靠翻譯解釋。",
+        url: "./tools/03-vocab-visual/index.html",
+        ready: false
+      },
+      {
+        id: "04",
+        title: "教材比對資料庫／等級比對連結",
+        desc: "比對詞彙與語法難度分級，快速檢視超綱風險與跨冊銜接狀態。",
+        url: "./tools/04-level-checker/index.html",
+        ready: false
+      },
+      {
+        id: "05",
+        title: "Information Gap 工作單生成器",
+        desc: "依據課文或情境資料產出互補資訊的 A/B 工作單，引導學習者在真實溝通中補齊資訊。",
+        url: "./tools/05-info-gap/index.html",
+        ready: false
+      }
+    ];
+
+    const customTools = [
+      {
+        id: "06",
+        title: "自創華語教學輔助工具 A",
+        desc: "（請填入你的自創工具 A 名稱與針對的 L2 聽／說／讀／寫／漢字／文化痛點說明）",
+        url: "./tools/06-custom-a/index.html",
+        ready: false
+      },
+      {
+        id: "07",
+        title: "自創華語教學輔助工具 B",
+        desc: "（請填入你的自創工具 B 名稱與針對的 L2 學習痛點及備課減負功能說明）",
+        url: "./tools/07-custom-b/index.html",
+        ready: false
+      },
+      {
+        id: "08",
+        title: "加值華語教學輔助工具 C",
+        desc: "（第 8 個工具槽位：可放分級閱讀測驗、字詞卡／閃卡或課堂活動生成器）",
+        url: "./tools/08-custom-c/index.html",
+        ready: false
+      }
+    ];
+
+    function renderCards(list, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = list.map(tool => `
+        <article class="card ${tool.ready ? "ready" : "pending"}">
+          <div>
+            <div class="card-top">
+              <span class="num">工具 ${tool.id}</span>
+              <span class="status ${tool.ready ? "live" : "wip"}">${tool.ready ? "可使用" : "建置中"}</span>
+            </div>
+            <h3 class="card-title">${tool.title}</h3>
+            <p class="card-desc">${tool.desc}</p>
+          </div>
+          ${
+            tool.ready
+              ? `<a class="card-link" href="${tool.url}">開啟工具 →</a>`
+              : `<span class="card-disabled">尚未上線</span>`
+          }
+        </article>
+      `).join("");
+    }
+
+    renderCards(coreTools, "coreGrid");
+    renderCards(customTools, "customGrid");
+  </script>
+</body>
+</html>
