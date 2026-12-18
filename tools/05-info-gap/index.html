@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>華語資訊隙（Information Gap）工作單智慧生成器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF8F4',
+            ink: '#1E293B',
+            indigoBrand: { DEFAULT: '#2B3A67', light: '#EEF1F8', dark: '#1D2847' },
+            amberBrand: { DEFAULT: '#D97706', light: '#FEF3C7', dark: '#B45309' },
+            sand: '#E6E1D6'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F4;
+      color: #1E293B;
+      font-family: 'Noto Sans TC', sans-serif;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .worksheet-sheet {
+      background: #FFFFFF;
+      border: 1px solid #E2DDD5;
+      box-shadow: 0 8px 28px -4px rgba(30, 41, 59, 0.08);
+    }
+    .write-blank {
+      border-bottom: 1.5px dashed #94A3B8;
+      min-width: 84px;
+      height: 22px;
+      display: inline-block;
+    }
+    .print-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 14mm 16mm;
+      margin: 20px auto;
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+      box-sizing: border-box;
+    }
+    @media screen and (max-width: 820px) {
+      .print-sheet { width: 95%; padding: 16px; min-height: auto; }
+    }
+    @media print {
+      body { background-color: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+      .no-print, #editor-shell { display: none !important; }
+      #print-view-overlay {
+        display: block !important;
+        position: static !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .print-sheet {
+        width: 100% !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        padding: 10mm 12mm !important;
+        box-shadow: none !important;
+      }
+      .page-break { page-break-after: always; break-after: page; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- A4 雙頁列印檢視覆蓋層 -->
+  <div id="print-view-overlay" class="hidden fixed inset-0 z-50 bg-slate-200 overflow-y-auto pb-12">
+    <div class="no-print sticky top-0 z-50 bg-indigoBrand text-white px-4 py-3 shadow-lg border-b border-indigoBrand-dark">
+      <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-medium">
+          <span class="bg-amberBrand text-white font-bold px-2.5 py-0.5 rounded-full text-xs">📄 A4 雙頁列印檢視模式</span>
+          <span>請按 <strong>Ctrl+P</strong>（Mac 為 <strong>Cmd+P</strong>）列印或存成 PDF</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="bg-amberBrand hover:bg-amberBrand-dark text-white font-bold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm cursor-pointer">🖨️ 呼叫系統列印</button>
+          <button type="button" onclick="exitPrintViewMode()" class="bg-white text-ink hover:bg-slate-100 font-bold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm cursor-pointer">✕ 返回編輯</button>
+        </div>
+      </div>
+    </div>
+    <div id="print-view-pages" class="px-2 sm:px-4"></div>
+  </div>
+
+  <!-- 主編輯器 -->
+  <div id="editor-shell" class="min-h-screen flex flex-col">
+    <header class="bg-indigoBrand text-paper border-b border-indigoBrand-dark sticky top-0 z-40 shadow-md">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amberBrand flex items-center justify-center text-white font-serif font-bold text-xl">隙</div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-wide">華語資訊隙（Information Gap）工作單智慧生成器</h1>
+            <p class="text-xs text-slate-200 hidden sm:block">初級華語防超綱 × 認知負荷把關 × 純前端即時雙向任務出卷系統</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="../../index.html" class="text-xs sm:text-sm bg-white text-ink hover:bg-slate-100 font-bold px-3 py-2 rounded-lg transition">← 回備課首頁</a>
+          <button type="button" onclick="downloadStandalonePrintableHtml()" class="text-xs sm:text-sm bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold px-3 py-2 rounded-lg cursor-pointer">💾 下載 A/B 雙頁 (.html)</button>
+          <button type="button" onclick="enterPrintViewMode()" class="text-xs sm:text-sm bg-amberBrand hover:bg-amberBrand-dark text-white font-bold px-3.5 py-2 rounded-lg cursor-pointer">📄 A4 雙頁列印檢視</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+      <div class="bg-ink text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium">
+        <span id="toast-msg">已完成操作</span>
+      </div>
+    </div>
+
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6 items-start">
+      <!-- 左欄 -->
+      <aside class="w-full lg:w-[420px] lg:shrink-0 space-y-4">
+        <div class="bg-white rounded-2xl border border-sand p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="bg-indigoBrand text-white text-xs font-bold px-2.5 py-1 rounded-md">步驟一</span>
+              <h2 class="font-bold text-sm sm:text-base">課文與目標語法輸入</h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="loadSampleTexts()" class="text-[11px] bg-indigoBrand-light text-indigoBrand font-bold px-2 py-1 rounded-md cursor-pointer">載入預設範本</button>
+              <button type="button" onclick="clearTextInputs()" class="text-[11px] bg-slate-100 text-slate-700 px-2 py-1 rounded-md cursor-pointer">清空</button>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="p-3 rounded-xl bg-paper border border-sand">
+              <label for="text-act1" class="block text-xs font-bold text-indigoBrand mb-1">區塊一課文與語法</label>
+              <textarea id="text-act1" rows="3" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white"></textarea>
+            </div>
+            <div class="p-3 rounded-xl bg-paper border border-sand">
+              <label for="text-act2" class="block text-xs font-bold text-amberBrand-dark mb-1">區塊二課文與語法（可留空）</label>
+              <textarea id="text-act2" rows="3" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-sand p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="bg-amberBrand text-white text-xs font-bold px-2.5 py-1 rounded-md">步驟二</span>
+            <h2 class="font-bold text-sm sm:text-base">初級教學難度把關</h2>
+          </div>
+          <div class="space-y-2 text-xs">
+            <label class="flex items-start gap-2 p-2 rounded-xl bg-paper border border-sand cursor-pointer">
+              <input type="checkbox" id="guard-strict-vocab" checked class="mt-0.5" />
+              <div><div class="font-bold">1. 嚴格控制課文生詞、絕不超綱</div><div class="text-slate-500 text-[11px]">僅使用課文內出現的詞彙。</div></div>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-xl bg-paper border border-sand cursor-pointer">
+              <input type="checkbox" id="guard-task-focus" checked class="mt-0.5" />
+              <div><div class="font-bold">2. 任務聚焦、降低初級認知負荷</div><div class="text-slate-500 text-[11px]">排除次要支線資訊。</div></div>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-xl bg-paper border border-sand cursor-pointer">
+              <input type="checkbox" id="guard-grammar-formula" checked class="mt-0.5" />
+              <div><div class="font-bold">3. 言語支援採句型公式純中文簡易版</div><div class="text-slate-500 text-[11px]">列出語法點名稱與問答公式。</div></div>
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-sand p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="bg-ink text-white text-xs font-bold px-2.5 py-1 rounded-md">步驟三</span>
+            <h2 class="font-bold text-sm sm:text-base">版本風格與生成建議</h2>
+          </div>
+          <div class="space-y-2 mb-3 text-xs">
+            <label class="block p-2.5 rounded-xl border-2 border-indigoBrand bg-indigoBrand-light/50 cursor-pointer style-card" data-style="standard">
+              <input type="radio" name="version-style" value="standard" checked onchange="highlightStyleCard()" class="mr-1.5" />
+              <strong>版本一：標準課文還原版</strong>
+            </label>
+            <label class="block p-2.5 rounded-xl border border-sand bg-paper cursor-pointer style-card" data-style="anti-rote">
+              <input type="radio" name="version-style" value="anti-rote" onchange="highlightStyleCard()" class="mr-1.5" />
+              <strong>版本二：情境微調防背誦版</strong>
+            </label>
+            <label class="block p-2.5 rounded-xl border border-sand bg-paper cursor-pointer style-card" data-style="minimal">
+              <input type="radio" name="version-style" value="minimal" onchange="highlightStyleCard()" class="mr-1.5" />
+              <strong>版本三：極簡低負荷入門版</strong>
+            </label>
+          </div>
+
+          <textarea id="custom-suggestion" rows="2" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white mb-2" placeholder="輸入客製化微調建議..."></textarea>
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button type="button" onclick="appendSuggestionTag('把區塊二人物改成更貼近聚會的稱謂')" class="text-[11px] bg-amberBrand-light text-amberBrand-dark px-2 py-1 rounded-md cursor-pointer">+ 聚會稱謂</button>
+            <button type="button" onclick="appendSuggestionTag('減少一個欄位降低難度')" class="text-[11px] bg-amberBrand-light text-amberBrand-dark px-2 py-1 rounded-md cursor-pointer">+ 減欄降難度</button>
+            <button type="button" onclick="appendSuggestionTag('語言支援再多給一個問句範例')" class="text-[11px] bg-amberBrand-light text-amberBrand-dark px-2 py-1 rounded-md cursor-pointer">+ 多給問句</button>
+          </div>
+          <button type="button" onclick="generateNewVersion()" class="w-full bg-indigoBrand hover:bg-indigoBrand-dark text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm cursor-pointer">✨ 生成新版本 A/B 卷</button>
+        </div>
+      </aside>
+
+      <!-- 右欄 -->
+      <section class="flex-1 w-full min-w-0 space-y-4">
+        <div class="bg-white rounded-2xl border border-sand p-3 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-600">🗂️ 版本歷史與多版切換列</span>
+            <span id="version-count-badge" class="text-[11px] font-bold bg-indigoBrand-light text-indigoBrand px-2 py-0.5 rounded-full">共 3 個版本</span>
+          </div>
+          <div id="version-tabs-container" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-sand p-2 shadow-sm">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-paper p-1 rounded-xl border border-sand">
+            <button type="button" onclick="switchTab('studentA')" id="tab-studentA" class="tab-btn px-3 py-2 rounded-lg text-xs font-bold bg-indigoBrand text-white cursor-pointer">🅰️ 學生 A 卷</button>
+            <button type="button" onclick="switchTab('studentB')" id="tab-studentB" class="tab-btn px-3 py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">🅱️ 學生 B 卷</button>
+            <button type="button" onclick="switchTab('master')" id="tab-master" class="tab-btn px-3 py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">📋 教師母表</button>
+            <button type="button" onclick="switchTab('rawHtml')" id="tab-rawHtml" class="tab-btn px-3 py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">💻 純 HTML 原始碼</button>
+          </div>
+        </div>
+
+        <div id="status-banner" class="bg-amberBrand-light/70 border border-amberBrand/30 text-amberBrand-dark px-4 py-2.5 rounded-xl text-xs font-medium"></div>
+
+        <div id="preview-viewport" class="worksheet-sheet rounded-2xl p-6 sm:p-9 min-h-[600px]"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SAMPLE_TEXT_1 = "【買水果】課文：明華跟田中去超市買水果。黃色的芒果吃起來香香的、甜甜的，給妳一塊吃吃看。我以前不喜歡吃芒果，現在很喜歡了。紅色的西瓜甜甜的、很多水分，我以前很喜歡，現在還是很喜歡。\n目標語法：狀態動詞重疊（香香的、甜甜的）、動詞重疊＋看（吃吃看）、情況變化（以前……現在……了）。";
+    const SAMPLE_TEXT_2 = "【看聚會照片】課文：田中給明華看聚會照片。照片裡有四個人：穿紅衣服的是女朋友，穿黃衣服的是旅館老闆的太太，矮的是旅館的老闆，高的是老闆的弟弟。";
+
+    const PRESETS = {
+      standard: {
+        label: "版本 1：標準課文還原版",
+        activities: [
+          {
+            title: "超市買水果（喜好與味道）",
+            taskInstruction: "請不要看對方的工作單。透過互相詢問，填完自己表格裡空格的水果顏色、味道與以前／現在的喜好。",
+            grammarPoints: [
+              { name: "狀態動詞重疊", description: "形容味道時使用。", example: "「吃起來香香的、甜甜的。」" },
+              { name: "以前……現在……了", description: "表達喜好的轉變。", example: "「我以前不喜歡吃芒果，現在很喜歡了。」" }
+            ],
+            headers: ["水果名稱", "顏色", "味道", "以前的喜好", "現在的喜好"],
+            rows: [
+              { cells: ["芒果", "黃色", "香香的、甜甜的", "不喜歡", "很喜歡了"], blankInA: [false, false, true, false, true], blankInB: [false, true, false, true, false] },
+              { cells: ["西瓜", "紅色", "甜甜的、很多水分", "很喜歡", "還是很喜歡"], blankInA: [false, true, false, true, false], blankInB: [false, false, true, false, true] }
+            ]
+          },
+          {
+            title: "看聚會照片（人物外觀與身分）",
+            taskInstruction: "請不要看對方的工作單。照片裡有四個人，請透過互相詢問，找出「哪一個是……」並完成表格。",
+            grammarPoints: [
+              { name: "子句修飾名詞（……的）", description: "用特徵指稱人物。", example: "「穿紅衣服的是誰？」／「矮的是誰？」" }
+            ],
+            headers: ["人物特徵／外觀", "人物身分與關係"],
+            rows: [
+              { cells: ["穿紅衣服的", "女朋友"], blankInA: [false, true], blankInB: [false, false] },
+              { cells: ["穿黃衣服的", "旅館老闆的太太"], blankInA: [false, false], blankInB: [false, true] },
+              { cells: ["矮的", "旅館的老闆"], blankInA: [false, true], blankInB: [false, false] },
+              { cells: ["高的", "老闆的弟弟"], blankInA: [false, false], blankInB: [false, true] }
+            ]
+          }
+        ]
+      },
+      "anti-rote": {
+        label: "版本 2：情境微調防背誦版",
+        activities: [
+          {
+            title: "超市買水果（防背誦微調版）",
+            taskInstruction: "不要看同伴的工作單。這次喜好與課文有微調，請互相詢問後填入。",
+            grammarPoints: [
+              { name: "情況變化（以前……現在……了）", description: "需依同伴回答作答。", example: "「我以前很喜歡吃芒果，現在不喜歡了。」" }
+            ],
+            headers: ["水果名稱", "顏色", "味道", "以前的喜好", "現在的喜好"],
+            rows: [
+              { cells: ["芒果", "黃色", "香香的、甜甜的", "很喜歡", "不喜歡了"], blankInA: [false, true, false, true, false], blankInB: [false, false, true, false, true] },
+              { cells: ["西瓜", "紅色", "甜甜的、很多水分", "不喜歡", "很喜歡了"], blankInA: [false, false, true, false, true], blankInB: [false, true, false, true, false] }
+            ]
+          },
+          {
+            title: "看聚會照片（特徵重新配對版）",
+            taskInstruction: "不要看同伴的工作單。衣服與高矮已重新配對，請輪流提問。",
+            grammarPoints: [
+              { name: "子句修飾名詞", description: "核對身分。", example: "「穿黃衣服的是誰？」" }
+            ],
+            headers: ["人物特徵／外觀", "人物身分與關係"],
+            rows: [
+              { cells: ["穿黃衣服的", "女朋友"], blankInA: [false, false], blankInB: [false, true] },
+              { cells: ["穿紅衣服的", "旅館老闆的太太"], blankInA: [false, true], blankInB: [false, false] },
+              { cells: ["高的", "旅館的老闆"], blankInA: [false, false], blankInB: [false, true] },
+              { cells: ["矮的", "老闆的弟弟"], blankInA: [false, true], blankInB: [false, false] }
+            ]
+          }
+        ]
+      },
+      minimal: {
+        label: "版本 3：極簡低負荷入門版",
+        activities: [
+          {
+            title: "買水果（極簡入門版）",
+            taskInstruction: "不要看同伴的紙。問一問，把空格寫完。",
+            grammarPoints: [
+              { name: "問味道與喜好", description: "簡化問答。", example: "「芒果吃起來怎麼樣？」" }
+            ],
+            headers: ["水果", "味道", "現在的喜好"],
+            rows: [
+              { cells: ["芒果", "香香的、甜甜的", "很喜歡了"], blankInA: [false, true, false], blankInB: [false, false, true] },
+              { cells: ["西瓜", "甜甜的、很多水分", "還是很喜歡"], blankInA: [false, false, true], blankInB: [false, true, false] }
+            ]
+          },
+          {
+            title: "看照片找人（極簡入門版）",
+            taskInstruction: "不要看同伴的紙。問「……的是誰？」，把人物寫下來。",
+            grammarPoints: [
+              { name: "……的是誰？", description: "指認人物。", example: "「穿紅衣服的是誰？」" }
+            ],
+            headers: ["特徵", "是誰"],
+            rows: [
+              { cells: ["穿紅衣服的", "女朋友"], blankInA: [false, true], blankInB: [false, false] },
+              { cells: ["穿黃衣服的", "旅館老闆的太太"], blankInA: [false, false], blankInB: [false, true] }
+            ]
+          }
+        ]
+      }
+    };
+
+    let versions = [
+      { id: "v1", ...deepClone(PRESETS.standard), note: "" },
+      { id: "v2", ...deepClone(PRESETS["anti-rote"]), note: "" },
+      { id: "v3", ...deepClone(PRESETS.minimal), note: "" }
+    ];
+    let currentVersionIdx = 0;
+    let currentTab = "studentA";
+
+    function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      document.getElementById("toast-msg").textContent = msg;
+      box.classList.remove("translate-y-20", "opacity-0");
+      setTimeout(() => box.classList.add("translate-y-20", "opacity-0"), 2200);
+    }
+
+    function loadSampleTexts() {
+      document.getElementById("text-act1").value = SAMPLE_TEXT_1;
+      document.getElementById("text-act2").value = SAMPLE_TEXT_2;
+      showToast("已載入預設雙課文範本");
+    }
+
+    function clearTextInputs() {
+      document.getElementById("text-act1").value = "";
+      document.getElementById("text-act2").value = "";
+      showToast("已清空課文輸入");
+    }
+
+    function highlightStyleCard() {
+      const val = document.querySelector('input[name="version-style"]:checked')?.value || "standard";
+      document.querySelectorAll(".style-card").forEach(card => {
+        const active = card.dataset.style === val;
+        card.classList.toggle("border-2", active);
+        card.classList.toggle("border-indigoBrand", active);
+        card.classList.toggle("bg-indigoBrand-light/50", active);
+        card.classList.toggle("border-sand", !active);
+        card.classList.toggle("bg-paper", !active);
+      });
+    }
+
+    function appendSuggestionTag(tag) {
+      const el = document.getElementById("custom-suggestion");
+      el.value = el.value ? `${el.value}；${tag}` : tag;
+    }
+
+    function generateNewVersion() {
+      const styleKey = document.querySelector('input[name="version-style"]:checked')?.value || "standard";
+      const suggestion = document.getElementById("custom-suggestion").value.trim();
+      const dropCol = document.getElementById("guard-task-focus").checked && suggestion.includes("減少一個欄位");
+      const base = deepClone(PRESETS[styleKey] || PRESETS.standard);
+
+      if (dropCol) {
+        base.activities.forEach(act => {
+          if (act.headers.length > 3) {
+            const removeIdx = act.headers.length - 2;
+            act.headers.splice(removeIdx, 1);
+            act.rows.forEach(r => {
+              r.cells.splice(removeIdx, 1);
+              r.blankInA.splice(removeIdx, 1);
+              r.blankInB.splice(removeIdx, 1);
+            });
+          }
+        });
+      }
+
+      const nextNum = versions.length + 1;
+      versions.push({
+        id: `v${nextNum}`,
+        label: `版本 ${nextNum}：${base.label.replace(/^版本 \d+：/, "")}`,
+        activities: base.activities,
+        note: suggestion
+      });
+      currentVersionIdx = versions.length - 1;
+      renderAll();
+      showToast(`已生成 ${versions[currentVersionIdx].label}`);
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.id === `tab-${tab}`;
+        btn.classList.toggle("bg-indigoBrand", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("text-slate-600", !active);
+      });
+      renderPreview();
+    }
+
+    function renderSheetHtml(ver, role) {
+      const roleTitle = role === "A" ? "學生 A 卷" : role === "B" ? "學生 B 卷" : "教師母表（完整解答）";
+      const blocks = ver.activities.map((act, i) => {
+        const gpHtml = act.grammarPoints.map(g =>
+          `<div class="text-xs bg-paper border border-sand rounded-lg px-3 py-2"><strong>${esc(g.name)}</strong>：${esc(g.description)} <span class="text-indigoBrand">${esc(g.example)}</span></div>`
+        ).join("");
+
+        const thHtml = act.headers.map(h => `<th class="border border-slate-300 bg-indigoBrand-light px-3 py-2 text-left text-xs font-bold">${esc(h)}</th>`).join("");
+        const trHtml = act.rows.map(row => {
+          const tds = row.cells.map((cell, ci) => {
+            const isBlank = role === "A" ? row.blankInA[ci] : role === "B" ? row.blankInB[ci] : false;
+            if (isBlank) {
+              return `<td class="border border-slate-300 px-3 py-2.5 bg-amberBrand-light/30"><span class="write-blank"></span></td>`;
+            }
+            return `<td class="border border-slate-300 px-3 py-2.5 text-sm">${esc(cell)}</td>`;
+          }).join("");
+          return `<tr>${tds}</tr>`;
+        }).join("");
+
+        return `
+          <div class="mb-7">
+            <h3 class="text-base font-bold text-indigoBrand mb-1">活動 ${i + 1}：${esc(act.title)}</h3>
+            <p class="text-xs text-slate-600 mb-2.5">${esc(act.taskInstruction)}</p>
+            <div class="grid sm:grid-cols-2 gap-2 mb-3">${gpHtml}</div>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse"><thead><tr>${thHtml}</tr></thead><tbody>${trHtml}</tbody></table>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div>
+          <div class="flex flex-wrap items-center justify-between border-b-2 border-indigoBrand pb-3 mb-5 gap-2">
+            <div>
+              <div class="text-xs font-bold text-amberBrand-dark">${esc(ver.label)}</div>
+              <h2 class="text-xl font-serif font-bold text-ink">華語資訊隙工作單 — ${roleTitle}</h2>
+            </div>
+            <div class="text-xs text-slate-500">姓名：__________ 搭檔：__________</div>
+          </div>
+          ${blocks}
+        </div>
+      `;
+    }
+
+    function renderVersionTabs() {
+      const wrap = document.getElementById("version-tabs-container");
+      document.getElementById("version-count-badge").textContent = `共 ${versions.length} 個版本`;
+      wrap.innerHTML = versions.map((v, idx) => {
+        const active = idx === currentVersionIdx;
+        return `<button type="button" onclick="currentVersionIdx=${idx};renderAll();" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${active ? "bg-indigoBrand text-white" : "bg-paper border border-sand text-slate-700"}">${esc(v.label)}</button>`;
+      }).join("");
+    }
+
+    function renderPreview() {
+      const ver = versions[currentVersionIdx];
+      const vp = document.getElementById("preview-viewport");
+      if (currentTab === "studentA") vp.innerHTML = renderSheetHtml(ver, "A");
+      else if (currentTab === "studentB") vp.innerHTML = renderSheetHtml(ver, "B");
+      else if (currentTab === "master") vp.innerHTML = renderSheetHtml(ver, "M");
+      else {
+        const standalone = buildStandaloneHtml(ver);
+        vp.innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-slate-600">可複製或下載的獨立 A/B 雙頁 HTML 原始碼</span>
+            <button type="button" onclick="copyRawHtml()" class="text-xs bg-indigoBrand text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">複製原始碼</button>
+          </div>
+          <textarea id="raw-html-box" readonly class="w-full h-[500px] bg-slate-900 text-slate-100 text-xs font-mono p-4 rounded-xl">${esc(standalone)}</textarea>
+        `;
+      }
+    }
+
+    function renderAll() {
+      const ver = versions[currentVersionIdx];
+      document.getElementById("status-banner").textContent =
+        `🛡️ 目前檢視：${ver.label}${ver.note ? `｜微調建議：${ver.note}` : "｜A/B 卷空格互補，不超綱"}`;
+      renderVersionTabs();
+      renderPreview();
+    }
+
+    function buildStandaloneHtml(ver) {
+      return `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><title>${esc(ver.label)} A/B 雙頁</title><script src="https://cdn.tailwindcss.com"></script><style>.page-break{page-break-after:always;break-after:page;}.write-blank{border-bottom:1.5px dashed #94A3B8;display:inline-block;min-width:84px;height:22px;}</style></head><body class="p-8 bg-white"><div class="page-break">${renderSheetHtml(ver, "A")}</div><div>${renderSheetHtml(ver, "B")}</div></body></html>`;
+    }
+
+    function downloadStandalonePrintableHtml() {
+      const ver = versions[currentVersionIdx];
+      const blob = new Blob([buildStandaloneHtml(ver)], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `info-gap-${ver.id}-AB.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已下載獨立 A/B 雙頁 HTML");
+    }
+
+    function copyRawHtml() {
+      const box = document.getElementById("raw-html-box");
+      if (!box) return;
+      navigator.clipboard?.writeText(box.value).catch(() => {});
+      showToast("已複製純 HTML 原始碼");
+    }
+
+    function enterPrintViewMode() {
+      const ver = versions[currentVersionIdx];
+      document.getElementById("print-view-pages").innerHTML = `
+        <div class="print-sheet page-break">${renderSheetHtml(ver, "A")}</div>
+        <div class="print-sheet">${renderSheetHtml(ver, "B")}</div>
+      `;
+      document.getElementById("print-view-overlay").classList.remove("hidden");
+    }
+
+    function exitPrintViewMode() {
+      document.getElementById("print-view-overlay").classList.add("hidden");
+    }
+
+    loadSampleTexts();
+    renderAll();
+  </script>
+</body>
+</html>
