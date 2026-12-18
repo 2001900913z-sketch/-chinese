@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教材比對資料庫｜華語備課工作檯</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0369a1;
+      --accent-hover: #075985;
+      --accent-soft: #f0f9ff;
+      --info-bg: #eff6ff;
+      --info-border: #2563eb;
+      --info-text: #1e3a8a;
+      --tag-same: #dcfce7;
+      --tag-same-text: #166534;
+      --tag-diff: #fef3c7;
+      --tag-diff-text: #92400e;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .back-link {
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .back-link:hover { background: var(--surface-alt); }
+
+    .container {
+      max-width: 1320px;
+      margin: 20px auto 60px;
+      padding: 0 20px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.02fr 1.18fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.04rem;
+      font-weight: 700;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .hint-inline {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    textarea.list-box {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .ref-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .ref-box {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 9px;
+      padding: 12px;
+    }
+
+    .ref-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .ref-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--accent-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .kpi-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .pill-same { background: var(--tag-same); color: var(--tag-same-text); }
+    .pill-diff { background: var(--tag-diff); color: var(--tag-diff-text); }
+
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+    }
+
+    table.matrix th,
+    table.matrix td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.matrix th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+
+    .output-area {
+      width: 100%;
+      min-height: 220px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="brand-title">教材比對資料庫（分級與跨課對照）</h1>
+        <p class="brand-sub">比對課次生詞／語法交集與差異、查核 TBCL／CEFR 等級，並彙整國教院與官方查詢入口</p>
+      </div>
+      <a class="back-link" href="../../index.html">← 回備課首頁</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="layout">
+      <!-- 左側：資料庫編輯與比對條件 -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>課次資料庫管理</span>
+          </div>
+
+          <div class="toolbar-strip">
+            <label class="btn-outline" style="margin:0;">
+              匯入 JSON
+              <input type="file" id="jsonInput" accept=".json,application/json" style="display:none;" onchange="importJson(event)" />
+            </label>
+            <button type="button" class="btn-outline" onclick="addLesson()">＋ 新增課次</button>
+            <button type="button" class="btn-outline" onclick="exportJson()">匯出資料庫 JSON</button>
+            <button type="button" class="btn-outline" onclick="exportReportTxt()">匯出比對報告 .txt</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="baseLessonSelect">基準課次（A）</label>
+              <select id="baseLessonSelect" onchange="syncEditorToBase(); renderAll();"></select>
+            </div>
+            <div class="field">
+              <label for="targetLessonSelect">比對課次（B）</label>
+              <select id="targetLessonSelect" onchange="renderAll();"></select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="editTitle">課次名稱</label>
+              <input type="text" id="editTitle" oninput="updateCurrentLesson()" />
+            </div>
+            <div class="field">
+              <label for="editLevel">分級／等級錨點</label>
+              <select id="editLevel" onchange="updateCurrentLesson()">
+                <option value="TBCL 1（準 A1）">TBCL 1（準 A1）</option>
+                <option value="TBCL 2（A1–A2）">TBCL 2（A1–A2）</option>
+                <option value="TBCL 3–4（A2–B1）">TBCL 3–4（A2–B1）</option>
+                <option value="TBCL 5–6（B1–B2）">TBCL 5–6（B1–B2）</option>
+                <option value="TBCL 7+（B2–C1）">TBCL 7+（B2–C1）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="editVocab">生詞清單 <span class="hint-inline">（一行一個）</span></label>
+              <textarea id="editVocab" class="list-box" oninput="updateCurrentLesson()"></textarea>
+            </div>
+            <div class="field">
+              <label for="editGrammar">語法點清單 <span class="hint-inline">（一行一個）</span></label>
+              <textarea id="editGrammar" class="list-box" oninput="updateCurrentLesson()"></textarea>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="searchKeyword">資料庫關鍵字篩選 <span class="hint-inline">（搜尋詞彙、語法或課次）</span></label>
+            <input type="text" id="searchKeyword" placeholder="例如：家人、沒有、週末" oninput="renderAll()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側：國教院等級比對連結 + 差異矩陣 -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>國教院／TBCL 等級比對連結與參考</span>
+            <span id="copyStatus" style="font-size:0.82rem;color:#0369a1;font-weight:600;"></span>
+          </div>
+
+          <div class="ref-links">
+            <div class="ref-box">
+              <div class="ref-title">國家教育研究院（NAER）官網</div>
+              <div class="ref-desc">查詢課程綱要、詞彙與語料庫相關公告與研究資源。</div>
+              <a class="btn-outline" href="https://www.naer.edu.tw/" target="_blank" rel="noopener">開啟 NAER ↗</a>
+            </div>
+            <div class="ref-box">
+              <div class="ref-title">TBCL 華語文能力基準說明</div>
+              <div class="ref-desc">核對詞彙量與語法等級（TBCL 1–7+ 對應 CEFR）。</div>
+              <button type="button" class="btn-outline" onclick="copyQuery('TBCL 華語文能力基準 詞彙分級 國家教育研究院')">複製檢索詞</button>
+            </div>
+            <div class="ref-box">
+              <div class="ref-title">TOCFL 華語文能力測驗</div>
+              <div class="ref-desc">對照聽讀等級與詞彙表範圍，確認跨課難度跳躍。</div>
+              <a class="btn-outline" href="https://tocfl.edu.tw/" target="_blank" rel="noopener">開啟 TOCFL ↗</a>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-num" id="kpiShared">0</div>
+              <div class="kpi-label">A／B 共同生詞</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-num" id="kpiNewB">0</div>
+              <div class="kpi-label">B 課新增生詞</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-num" id="kpiLessons">0</div>
+              <div class="kpi-label">資料庫收錄課次</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>共同生詞（復現／螺旋複習）</label>
+            <div id="sharedPills" class="pill-wrap"></div>
+            <label>B 課新增生詞（相對於 A 課）</label>
+            <div id="newPills" class="pill-wrap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>跨課總覽矩陣</span></div>
+          <div style="overflow-x:auto;">
+            <table class="matrix">
+              <thead>
+                <tr>
+                  <th>課次</th>
+                  <th>等級錨點</th>
+                  <th>生詞數</th>
+                  <th>語法點數</th>
+                  <th>核心詞彙摘要</th>
+                </tr>
+              </thead>
+              <tbody id="matrixBody"></tbody>
+            </table>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" class="btn-primary" onclick="copySummary()">複製比對摘要</button>
+            <button type="button" class="btn-secondary" onclick="exportReportTxt()">下載比對報告 .txt</button>
+          </div>
+          <div style="margin-top:10px;">
+            <textarea id="summaryOutput" class="output-area" readonly></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let db = [
+      {
+        title: "第一冊 第一課：歡迎你來台灣！",
+        level: "TBCL 1（準 A1）",
+        vocab: ["先生", "你好", "姓", "叫", "你們", "歡迎", "台灣", "客氣"],
+        grammar: ["問句：您貴姓？／嗎", "肯定回答：是的"]
+      },
+      {
+        title: "第一冊 第二課：我的家人",
+        level: "TBCL 1（準 A1）",
+        vocab: ["家人", "爸爸", "媽媽", "哥哥", "姐姐", "弟弟", "妹妹", "有", "沒有", "你們"],
+        grammar: ["有／沒有句型", "量詞（個／口）", "正反問句：有沒有"]
+      },
+      {
+        title: "第一冊 第三課：週末做什麼？",
+        level: "TBCL 1（準 A1）",
+        vocab: ["覺得", "好玩", "明天", "週末", "早上", "怎麼樣", "好啊", "常常", "台灣"],
+        grammar: ["時間詞的位置", "主題句", "副詞順序：也／都"]
+      }
+    ];
+
+    function initSelectors() {
+      const baseSel = document.getElementById("baseLessonSelect");
+      const targetSel = document.getElementById("targetLessonSelect");
+      const prevA = Math.min(parseInt(baseSel.value || "0", 10), db.length - 1);
+      const prevB = Math.min(parseInt(targetSel.value || (db.length > 1 ? "1" : "0"), 10), db.length - 1);
+
+      const opts = db.map((l, i) => `<option value="${i}">${esc(l.title)}</option>`).join("");
+      baseSel.innerHTML = opts;
+      targetSel.innerHTML = opts;
+      baseSel.value = String(Math.max(0, prevA));
+      targetSel.value = String(Math.max(0, prevB));
+      syncEditorToBase();
+      renderAll();
+    }
+
+    function syncEditorToBase() {
+      const idx = parseInt(document.getElementById("baseLessonSelect").value || "0", 10);
+      const item = db[idx];
+      if (!item) return;
+      document.getElementById("editTitle").value = item.title || "";
+      document.getElementById("editLevel").value = item.level || "TBCL 1（準 A1）";
+      document.getElementById("editVocab").value = (item.vocab || []).join("\n");
+      document.getElementById("editGrammar").value = (item.grammar || []).join("\n");
+    }
+
+    function updateCurrentLesson() {
+      const idx = parseInt(document.getElementById("baseLessonSelect").value || "0", 10);
+      if (!db[idx]) return;
+      db[idx].title = document.getElementById("editTitle").value.trim() || `未命名課次 ${idx + 1}`;
+      db[idx].level = document.getElementById("editLevel").value;
+      db[idx].vocab = document.getElementById("editVocab").value.split(/\n/).map(s => s.trim()).filter(Boolean);
+      db[idx].grammar = document.getElementById("editGrammar").value.split(/\n/).map(s => s.trim()).filter(Boolean);
+
+      const baseSel = document.getElementById("baseLessonSelect");
+      const targetSel = document.getElementById("targetLessonSelect");
+      Array.from(baseSel.options).forEach((o, i) => { if (db[i]) o.textContent = db[i].title; });
+      Array.from(targetSel.options).forEach((o, i) => { if (db[i]) o.textContent = db[i].title; });
+      renderAll();
+    }
+
+    function addLesson() {
+      const title = prompt("請輸入新課次名稱：", `第 ${db.length + 1} 課：新教材`);
+      if (!title || !title.trim()) return;
+      db.push({ title: title.trim(), level: "TBCL 1（準 A1）", vocab: [], grammar: [] });
+      initSelectors();
+      document.getElementById("baseLessonSelect").value = String(db.length - 1);
+      syncEditorToBase();
+      renderAll();
+    }
+
+    function renderAll() {
+      const idxA = parseInt(document.getElementById("baseLessonSelect").value || "0", 10);
+      const idxB = parseInt(document.getElementById("targetLessonSelect").value || "0", 10);
+      const kw = document.getElementById("searchKeyword").value.trim().toLowerCase();
+
+      const a = db[idxA] || { title: "", level: "", vocab: [], grammar: [] };
+      const b = db[idxB] || { title: "", level: "", vocab: [], grammar: [] };
+
+      const setA = new Set(a.vocab || []);
+      const setB = new Set(b.vocab || []);
+      const shared = (b.vocab || []).filter(v => setA.has(v));
+      const newInB = (b.vocab || []).filter(v => !setA.has(v));
+
+      document.getElementById("kpiShared").textContent = String(shared.length);
+      document.getElementById("kpiNewB").textContent = String(newInB.length);
+      document.getElementById("kpiLessons").textContent = String(db.length);
+
+      document.getElementById("sharedPills").innerHTML = shared.length
+        ? shared.map(v => `<span class="pill pill-same">${esc(v)}</span>`).join("")
+        : `<span class="hint-inline">無共同生詞</span>`;
+
+      document.getElementById("newPills").innerHTML = newInB.length
+        ? newInB.map(v => `<span class="pill pill-diff">${esc(v)}</span>`).join("")
+        : `<span class="hint-inline">無新增生詞</span>`;
+
+      const filtered = db.filter(item => {
+        if (!kw) return true;
+        const hay = [item.title, item.level, ...(item.vocab || []), ...(item.grammar || [])].join(" ").toLowerCase();
+        return hay.includes(kw);
+      });
+
+      document.getElementById("matrixBody").innerHTML = filtered.map(item => `
+        <tr>
+          <td><strong>${esc(item.title)}</strong></td>
+          <td>${esc(item.level)}</td>
+          <td>${(item.vocab || []).length}</td>
+          <td>${(item.grammar || []).length}</td>
+          <td>${esc((item.vocab || []).slice(0, 6).join("、"))}${(item.vocab || []).length > 6 ? "…" : ""}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5">查無符合「${esc(kw)}」的課次。</td></tr>`;
+
+      const lines = [
+        `【教材比對摘要】`,
+        `基準課次 A：${a.title}（${a.level}）`,
+        `比對課次 B：${b.title}（${b.level}）`,
+        `共同生詞（${shared.length}）：${shared.join("、") || "無"}`,
+        `B 課新增生詞（${newInB.length}）：${newInB.join("、") || "無"}`,
+        `B 課語法點：${(b.grammar || []).join("、") || "無"}`
+      ];
+      document.getElementById("summaryOutput").value = lines.join("\n");
+    }
+
+    function importJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const raw = JSON.parse(reader.result);
+          const arr = Array.isArray(raw) ? raw : (Array.isArray(raw.lessons) ? raw.lessons : null);
+          if (!arr || !arr.length) {
+            alert("JSON 需為課次陣列或包含 lessons 的物件。");
+            return;
+          }
+          db = arr.map((item, i) => ({
+            title: item.title || `匯入課次 ${i + 1}`,
+            level: item.level || item.anchor || "TBCL 1（準 A1）",
+            vocab: Array.isArray(item.vocab) ? item.vocab : String(item.vocab || "").split(/[,、\n]/).map(s => s.trim()).filter(Boolean),
+            grammar: Array.isArray(item.grammar) ? item.grammar : String(item.grammar || "").split(/[,、\n]/).map(s => s.trim()).filter(Boolean)
+          }));
+          initSelectors();
+          alert(`已匯入 ${db.length} 課至比對資料庫！`);
+        } catch {
+          alert("JSON 格式有誤。");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+      e.target.value = "";
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "textbook_comparison_db.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportReportTxt() {
+      const blob = new Blob([document.getElementById("summaryOutput").value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "textbook_comparison_report.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyQuery(text) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      const st = document.getElementById("copyStatus");
+      st.textContent = "已複製檢索詞";
+      setTimeout(() => { st.textContent = ""; }, 2000);
+    }
+
+    function copySummary() {
+      const el = document.getElementById("summaryOutput");
+      el.select();
+      navigator.clipboard?.writeText(el.value).catch(() => document.execCommand("copy"));
+      const st = document.getElementById("copyStatus");
+      st.textContent = "已複製摘要";
+      setTimeout(() => { st.textContent = ""; }, 2000);
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    initSelectors();
+  </script>
+</body>
+</html>
