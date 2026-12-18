@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>句型重組與語法槽位練習器（07）｜華語備課工作檯</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #3730a3;
+      --accent-hover: #312e81;
+      --accent-soft: #eef2ff;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --bad-bg: #fee2e2;
+      --bad-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title { margin: 0; font-size: 1.25rem; font-weight: 700; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+
+    .back-link {
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 22px auto 60px;
+      padding: 0 20px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .import-card {
+      background: var(--accent-soft);
+      border: 1.5px solid #a5b4fc;
+    }
+
+    .card-heading {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label { display: block; font-size: .86rem; font-weight: 700; margin-bottom: 5px; }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: .88rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    textarea.paste-box { min-height: 82px; resize: vertical; font-size: .82rem; }
+
+    .field { margin-bottom: 11px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: .86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-p { background: var(--accent); color: #fff; }
+    .btn-p:hover { background: var(--accent-hover); }
+    .btn-s { background: #e2e8f0; color: var(--text); }
+    .btn-o { background: #fff; color: var(--accent); border: 1.5px solid var(--accent); }
+
+    .hint-note { font-size: .78rem; color: var(--muted); margin-top: 6px; }
+
+    .q-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .q-pill {
+      border: 1px solid #cbd5e1;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: .8rem;
+      cursor: pointer;
+    }
+
+    .q-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .slot-area {
+      min-height: 76px;
+      padding: 14px;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .bank-area {
+      min-height: 68px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .tile {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tile:hover { border-color: var(--accent); }
+    .tile.used { opacity: .35; pointer-events: none; }
+
+    .feedback {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: .9rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .feedback.ok { background: var(--ok-bg); color: var(--ok-text); border-color: #22c55e; }
+    .feedback.bad { background: var(--bad-bg); color: var(--bad-text); border-color: #ef4444; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="brand-title">句型重組與語法槽位練習器（07）</h1>
+        <p class="brand-sub">點選詞塊拼出正確語序、檢核語法槽位，支援檔案／貼上匯入題庫與本機暫存</p>
+      </div>
+      <a class="back-link" href="../../index.html">← 回備課首頁</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="layout">
+      <!-- 左側：顯眼匯入區 + 題目清單 + 新增 -->
+      <div>
+        <section class="card import-card">
+          <div class="card-heading">
+            <span>📥 匯入／匯出題庫</span>
+            <span id="bankCount" style="font-size:.78rem;background:#fff;padding:2px 8px;border-radius:999px;">3 題</span>
+          </div>
+
+          <div class="row" style="margin-bottom:10px;">
+            <label class="btn btn-p" style="margin:0;">
+              📂 匯入 JSON
+              <input type="file" accept=".json,application/json" hidden onchange="importJson(event)" />
+            </label>
+            <label class="btn btn-o" style="margin:0;">
+              📄 匯入 TXT
+              <input type="file" accept=".txt,text/plain" hidden onchange="importTxt(event)" />
+            </label>
+            <button type="button" class="btn btn-s" onclick="exportJson()">匯出 JSON</button>
+            <button type="button" class="btn btn-s" onclick="resetDefault()">重設</button>
+          </div>
+
+          <label for="pasteBank">或直接貼上題目（每行一題）</label>
+          <textarea id="pasteBank" class="paste-box" placeholder="副詞位置 | 我／也／想去／超市。 | 「也」在動詞前&#10;或直接貼句子：我明天想去買芒果。"></textarea>
+          <div class="row" style="margin-top:8px;">
+            <button type="button" class="btn btn-p" onclick="importPasted(false)">加入題庫</button>
+            <button type="button" class="btn btn-s" onclick="importPasted(true)">取代現有題庫</button>
+          </div>
+          <div id="importMsg" class="hint-note">支援 JSON 陣列、TXT 逐行題目或純句自動切塊。</div>
+        </section>
+
+        <section class="card">
+          <label>題目清單</label>
+          <div id="qList" class="q-list"></div>
+
+          <div class="field">
+            <label for="newGrammar">單題新增：語法點標籤</label>
+            <input type="text" id="newGrammar" placeholder="例如：時間詞位置" />
+          </div>
+          <div class="field">
+            <label for="newChunks">詞塊（用斜線／或逗號分隔正確順序）</label>
+            <input type="text" id="newChunks" placeholder="例如：我／明天／想去／超市" />
+          </div>
+          <div class="field">
+            <label for="newHint">教學提示</label>
+            <input type="text" id="newHint" placeholder="例如：時間詞通常放在主語後、動詞前。" />
+          </div>
+          <button type="button" class="btn btn-p" style="width:100%;justify-content:center;" onclick="addItem()">＋ 新增句型題</button>
+        </section>
+      </div>
+
+      <!-- 右側：互動重組區 -->
+      <section class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <span id="meta" style="font-size:.88rem;color:var(--muted);font-weight:700;">第 1 / 3 題</span>
+          <span id="grammarTag" style="font-size:.82rem;background:var(--accent-soft);color:var(--accent);padding:3px 10px;border-radius:999px;font-weight:700;">語法點</span>
+        </div>
+
+        <p id="hintText" style="margin:0 0 12px;font-size:.92rem;color:var(--muted);"></p>
+
+        <label>作答槽位（點選槽內詞塊可退回）</label>
+        <div id="slotArea" class="slot-area"></div>
+
+        <label>備選詞塊（點選加入槽位）</label>
+        <div id="bankArea" class="bank-area"></div>
+
+        <div id="feedback" class="feedback">請依語法順序點選詞塊，再按「檢查語序」。</div>
+
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <button type="button" class="btn btn-p" onclick="checkOrder()">檢查語序</button>
+            <button type="button" class="btn btn-s" onclick="clearSlots()">清除重排</button>
+            <button type="button" class="btn btn-s" onclick="speakSentence()">🔊 朗讀</button>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-s" onclick="move(-1)">← 上一題</button>
+            <button type="button" class="btn btn-p" onclick="move(1)">下一題 →</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "tool07_sentence_builder_v1";
+    const DEFAULT_ITEMS = [
+      {
+        grammar: "情況變化：以前……現在……了",
+        chunks: ["我", "以前", "不喜歡", "吃芒果，", "現在", "很喜歡了。"],
+        hint: "注意「以前」與「現在」的對比位置，以及句尾「了」表示狀態轉變。"
+      },
+      {
+        grammar: "副詞順序：也／都",
+        chunks: ["他們", "也", "都", "想去", "台灣。"],
+        hint: "「也」通常放在「都」前面（也＋都）。"
+      },
+      {
+        grammar: "因果複句：因為……所以……",
+        chunks: ["因為", "人比較少，", "所以", "旅館", "不太貴。"],
+        hint: "先說明原因「因為……」，再接結果「所以……」。"
+      }
+    ];
+
+    let items = loadItems();
+    let curIdx = 0;
+    let picked = [];
+    let shuffledOrder = [];
+
+    function loadItems() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(raw) && raw.length ? raw : structuredClone(DEFAULT_ITEMS);
+      } catch { return structuredClone(DEFAULT_ITEMS); }
+    }
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      document.getElementById("bankCount").textContent = `${items.length} 題`;
+    }
+
+    function parseLinesToItems(rawText) {
+      const lines = String(rawText || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      return lines.map((line, i) => {
+        if (line.includes("|")) {
+          const [g, cRaw, h] = line.split("|").map(s => s.trim());
+          const chunks = (cRaw || "").split(/[／/,，]/).map(s => s.trim()).filter(Boolean);
+          return { grammar: g || `匯入題 ${i + 1}`, chunks: chunks.length >= 2 ? chunks : autoChunk(cRaw || line), hint: h || "" };
+        }
+        if (/[／/]/.test(line)) {
+          return { grammar: "匯入句型", chunks: line.split(/[／/]/).map(s => s.trim()).filter(Boolean), hint: "" };
+        }
+        return { grammar: "自動切塊句型", chunks: autoChunk(line), hint: "" };
+      }).filter(x => x.chunks.length >= 2);
+    }
+
+    function autoChunk(sentence) {
+      const segs = sentence.match(/[^，。！？；]+[，。！？；]?/g) || [sentence];
+      const out = [];
+      segs.forEach(seg => {
+        if (seg.length <= 4) { out.push(seg); return; }
+        for (let i = 0; i < seg.length; i += 2) {
+          out.push(seg.slice(i, i + 2));
+        }
+      });
+      return out.filter(Boolean);
+    }
+
+    function importPasted(replace) {
+      const parsed = parseLinesToItems(document.getElementById("pasteBank").value);
+      if (!parsed.length) {
+        document.getElementById("importMsg").textContent = "未偵測到可用題目，請至少輸入 1 行。";
+        return;
+      }
+      items = replace ? parsed : [...items, ...parsed];
+      document.getElementById("pasteBank").value = "";
+      saveItems();
+      document.getElementById("importMsg").textContent = `已${replace ? "取代" : "新增"} ${parsed.length} 題。`;
+      selectQuestion(0);
+    }
+
+    function importTxt(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const parsed = parseLinesToItems(r.result);
+        if (!parsed.length) { alert("TXT 內沒有可解析的題目"); return; }
+        items = [...items, ...parsed];
+        saveItems();
+        document.getElementById("importMsg").textContent = `已從 ${f.name} 匯入 ${parsed.length} 題。`;
+        selectQuestion(0);
+      };
+      r.readAsText(f, "utf-8");
+      e.target.value = "";
+    }
+
+    function selectQuestion(i) {
+      curIdx = i;
+      picked = [];
+      const len = items[curIdx].chunks.length;
+      shuffledOrder = Array.from({ length: len }, (_, k) => k).sort(() => Math.random() - .5);
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("feedback").textContent = "請依語法順序點選詞塊，再按「檢查語序」。";
+      render();
+    }
+
+    function render() {
+      document.getElementById("bankCount").textContent = `${items.length} 題`;
+      const q = items[curIdx];
+      document.getElementById("qList").innerHTML = items.map((it, i) =>
+        `<button type="button" class="q-pill ${i === curIdx ? "active" : ""}" onclick="selectQuestion(${i})">第 ${i + 1} 題</button>`
+      ).join("");
+
+      document.getElementById("meta").textContent = `第 ${curIdx + 1} / ${items.length} 題`;
+      document.getElementById("grammarTag").textContent = q.grammar || "語法槽位";
+      document.getElementById("hintText").textContent = q.hint ? `提示：${q.hint}` : "";
+
+      const slotArea = document.getElementById("slotArea");
+      slotArea.innerHTML = "";
+      picked.forEach((chunkIdx, pos) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tile";
+        btn.textContent = q.chunks[chunkIdx];
+        btn.onclick = () => { picked.splice(pos, 1); render(); };
+        slotArea.appendChild(btn);
+      });
+
+      const bankArea = document.getElementById("bankArea");
+      bankArea.innerHTML = "";
+      shuffledOrder.forEach(chunkIdx => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `tile ${picked.includes(chunkIdx) ? "used" : ""}`;
+        btn.textContent = q.chunks[chunkIdx];
+        btn.onclick = () => {
+          if (!picked.includes(chunkIdx)) { picked.push(chunkIdx); render(); }
+        };
+        bankArea.appendChild(btn);
+      });
+    }
+
+    function checkOrder() {
+      const q = items[curIdx];
+      const userSent = picked.map(i => q.chunks[i]).join("");
+      const targetSent = q.chunks.join("");
+      const fb = document.getElementById("feedback");
+
+      if (picked.length !== q.chunks.length) {
+        fb.className = "feedback bad";
+        fb.textContent = `還差 ${q.chunks.length - picked.length} 個詞塊才完成槽位。`;
+        return;
+      }
+      if (userSent === targetSent) {
+        fb.className = "feedback ok";
+        fb.textContent = `正確！完整句型：${targetSent}`;
+      } else {
+        fb.className = "feedback bad";
+        fb.textContent = `語序還需要調整。參考句型：${targetSent}`;
+      }
+    }
+
+    function clearSlots() {
+      picked = [];
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("feedback").textContent = "已清除槽位，請重新點選詞塊。";
+      render();
+    }
+
+    function move(d) { selectQuestion((curIdx + d + items.length) % items.length); }
+
+    function speakSentence() {
+      const q = items[curIdx];
+      const text = picked.length ? picked.map(i => q.chunks[i]).join("") : q.chunks.join("");
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-TW";
+      speechSynthesis.speak(u);
+    }
+
+    function addItem() {
+      const grammar = document.getElementById("newGrammar").value.trim() || "自訂語法";
+      const chunks = document.getElementById("newChunks").value.split(/[／/,，]/).map(s => s.trim()).filter(Boolean);
+      const hint = document.getElementById("newHint").value.trim();
+      if (chunks.length < 2) { alert("請至少輸入 2 個詞塊。"); return; }
+      items.push({ grammar, chunks, hint });
+      saveItems();
+      document.getElementById("newGrammar").value = "";
+      document.getElementById("newChunks").value = "";
+      document.getElementById("newHint").value = "";
+      selectQuestion(items.length - 1);
+    }
+
+    function exportJson() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(items, null, 2)], { type: "application/json" }));
+      a.download = "tool07_sentences.json";
+      a.click();
+    }
+
+    function importJson(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          const list = Array.isArray(d) ? d : d?.items;
+          if (Array.isArray(list) && list[0]?.chunks) {
+            items = list;
+            saveItems();
+            document.getElementById("importMsg").textContent = `已從 ${f.name} 匯入 ${list.length} 題。`;
+            selectQuestion(0);
+          }
+        } catch { alert("JSON 格式不符"); }
+      };
+      r.readAsText(f, "utf-8");
+      e.target.value = "";
+    }
+
+    function resetDefault() {
+      items = structuredClone(DEFAULT_ITEMS);
+      saveItems();
+      document.getElementById("importMsg").textContent = "已恢復預設題庫。";
+      selectQuestion(0);
+    }
+
+    selectQuestion(0);
+  </script>
+</body>
+</html>
