@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>語法點簡報製作提示詞生成器｜華語備課工作檯</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #f0fdfa;
+      --info-bg: #eff6ff;
+      --info-border: #2563eb;
+      --info-text: #1e3a8a;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .back-link {
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .back-link:hover { background: var(--surface-alt); }
+
+    .container {
+      max-width: 1280px;
+      margin: 20px auto 60px;
+      padding: 0 20px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.06fr 1.14fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.04rem;
+      font-weight: 700;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .anchor-bar {
+      background: var(--info-bg);
+      border-left: 4px solid var(--info-border);
+      color: var(--info-text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .hint-inline {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    textarea.text-box {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    textarea.list-box {
+      min-height: 108px;
+      resize: vertical;
+    }
+
+    .grammar-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.82rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .chip input { margin: 0; accent-color: var(--accent); }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+
+    .check-item input { accent-color: var(--accent); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .output-area {
+      width: 100%;
+      min-height: 760px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      resize: vertical;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="brand-title">語法點簡報製作提示詞生成器</h1>
+        <p class="brand-sub">結合形式（Form）、意義（Meaning）、語用（Use）與偏誤對比，支援單一語法點與整課批次生成</p>
+      </div>
+      <a class="back-link" href="../../index.html">← 回備課首頁</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="layout">
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>教材與語法點設定</span>
+            <div class="mode-switch" role="tablist">
+              <button type="button" id="modeSingleBtn" class="mode-btn active" onclick="setMode('single')">單一語法點</button>
+              <button type="button" id="modeBatchBtn" class="mode-btn" onclick="setMode('batch')">整課／多點批次</button>
+            </div>
+          </div>
+
+          <div class="toolbar-strip">
+            <label class="btn-outline" style="margin:0;">
+              匯入 JSON
+              <input type="file" id="jsonInput" accept=".json,application/json" style="display:none;" onchange="importJson(event)" />
+            </label>
+            <label class="btn-outline" style="margin:0;">
+              匯入 TXT 課文
+              <input type="file" id="txtInput" accept=".txt,text/plain" style="display:none;" onchange="importTxt(event)" />
+            </label>
+            <button type="button" class="btn-outline" onclick="saveAsNewLesson()">存為新課次</button>
+            <button type="button" class="btn-outline" onclick="exportJson()">匯出 JSON</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="lessonSelect">選擇冊課</label>
+              <select id="lessonSelect" onchange="onLessonChange()"></select>
+            </div>
+            <div class="field">
+              <label for="levelSelect">難度等級</label>
+              <select id="levelSelect" onchange="updatePrompt()">
+                <option value="TBCL 1（準 A1）">TBCL 1（準 A1）</option>
+                <option value="TBCL 2（A1–A2）">TBCL 2（A1–A2）</option>
+                <option value="TBCL 3–4（A2–B1）">TBCL 3–4（A2–B1）</option>
+                <option value="TBCL 5 以上（B1+ 中高級）">TBCL 5 以上（B1+ 中高級）</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="anchorBar" class="anchor-bar">
+            難度錨點：第一冊 第一課：歡迎你來台灣！｜TBCL 1（準 A1）
+          </div>
+
+          <div class="field">
+            <label for="lessonText">課文 <span class="hint-inline">（可匯入或直接修改）</span></label>
+            <textarea id="lessonText" class="text-box" oninput="updatePrompt()"></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="grammarListBox">語法點 <span class="hint-inline">（一行一個）</span></label>
+              <textarea id="grammarListBox" class="list-box" oninput="syncGrammarSelection()"></textarea>
+            </div>
+            <div class="field">
+              <label for="vocabListBox">生詞 <span class="hint-inline">（一行一個，供例句詞彙控制）</span></label>
+              <textarea id="vocabListBox" class="list-box" oninput="updatePrompt()"></textarea>
+            </div>
+          </div>
+
+          <!-- 單一語法點設定 -->
+          <div id="singleControls">
+            <div class="grid-2">
+              <div class="field">
+                <label for="focusGrammar">本輪要製作簡報的語法點</label>
+                <select id="focusGrammar" onchange="updatePrompt()"></select>
+              </div>
+              <div class="field">
+                <label for="grammarType">語法教學重心</label>
+                <select id="grammarType" onchange="updatePrompt()">
+                  <option value="句型結構與語序">句型結構與語序（例：S + 時間詞 + V）</option>
+                  <option value="問句與回答功能">問句與回答功能（例：嗎／正反問／疑問詞）</option>
+                  <option value="肯定／否定對比">肯定／否定對比（例：不／沒／有／沒有）</option>
+                  <option value="虛詞／副詞位置">虛詞／副詞位置（例：也、都、常常）</option>
+                  <option value="語用情境與禮貌度">語用情境與禮貌度（例：請問、怎麼樣）</option>
+                  <option value="易混淆近義語法辨析">易混淆近義語法辨析（例：二／兩、能／會）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="formulaInput">句型公式備註 <span class="hint-inline">（選填）</span></label>
+                <input type="text" id="formulaInput" placeholder="例如：S + (時間) + V + O + 嗎？" oninput="updatePrompt()" />
+              </div>
+              <div class="field">
+                <label for="slideCount">本點投影片張數（2～5 張）</label>
+                <select id="slideCount" onchange="updatePrompt()">
+                  <option value="2">2 張（情境導入＋公式與控制操練）</option>
+                  <option value="3" selected>3 張（情境導入＋結構拆解＋應用／偏誤對比）</option>
+                  <option value="4">4 張（完整 P-C-D-P-E 微循環）</option>
+                  <option value="5">5 張（完整微循環＋進階情境任務）</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 整課／多點批次設定 -->
+          <div id="batchControls" class="hidden">
+            <div class="field">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <label style="margin:0;">勾選要一起生成的語法點 <span id="selectedCountLabel" class="hint-inline"></span></label>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn-outline" onclick="toggleAllChips(true)">全選本課</button>
+                  <button type="button" class="btn-outline" onclick="toggleAllChips(false)">清空</button>
+                </div>
+              </div>
+              <div id="grammarChips" class="grammar-chips"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="perGrammarSlides">每點投影片張數</label>
+                <select id="perGrammarSlides" onchange="updatePrompt()">
+                  <option value="2">每點 2 張（精簡結構＋替換操練）</option>
+                  <option value="3" selected>每點 3 張（導入＋拆解＋應用）</option>
+                  <option value="3-4">每點 3～4 張（完整微循環）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="batchOrder">編排方式</label>
+                <select id="batchOrder" onchange="updatePrompt()">
+                  <option value="逐點完成微循環再進下一點" selected>逐點完成微循環再進下一點</option>
+                  <option value="先比較關聯結構再逐點練習">先比較關聯結構再逐點練習</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>簡報呈現與教學控制</label>
+            <div class="check-row">
+              <label class="check-item">
+                <input type="checkbox" id="optAnim" checked onchange="updatePrompt()" />
+                <span>點擊依序出現（禁花俏特效）</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optColor" checked onchange="updatePrompt()" />
+                <span>固定色碼標示語法框／替換槽／偏誤</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optErrorContrast" checked onchange="updatePrompt()" />
+                <span>納入常見偏誤對比（✓ vs ✗）</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optVisual" checked onchange="updatePrompt()" />
+                <span>低歧義視覺（情境圖／時間軸／色塊）</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optWorkstation" checked onchange="updatePrompt()" />
+                <span>含視覺PROMPT與教師備忘錄</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" class="btn-primary" onclick="updatePrompt()">生成提示詞</button>
+            <button type="button" class="btn-secondary" onclick="copyPrompt()">複製提示詞</button>
+            <button type="button" class="btn-secondary" onclick="downloadPrompt()">下載 .txt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="outputTitle">語法點簡報提示詞（單一語法點模式）</span>
+          <span id="copyStatus" style="font-size:0.82rem;color:#0f766e;font-weight:600;"></span>
+        </div>
+        <textarea id="promptOutput" class="output-area" readonly></textarea>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let currentMode = "single";
+    let selectedBatchGrammar = new Set();
+
+    let lessons = [
+      {
+        title: "第一冊 第一課：歡迎你來台灣！",
+        level: "TBCL 1（準 A1）",
+        text: "明華：請問你是陳月美小姐嗎？\n月美：是的。謝謝你來接我們。\n明華：不客氣，我是李明華。\n月美：這是王先生。\n開文：你好，我姓王，叫開文。\n明華：你們好，歡迎你們來台灣。",
+        vocab: ["先生", "你好", "姓", "叫", "你們", "歡迎", "台灣", "客氣"],
+        grammar: ["問句：您貴姓？／嗎", "肯定回答：是的"]
+      },
+      {
+        title: "第一冊 第二課：我的家人",
+        level: "TBCL 1（準 A1）",
+        text: "安同：月美，這是誰？\n月美：這是我爸爸、媽媽，還有我弟弟。\n安同：你們家有幾個人？\n月美：我們家有五個人：爸爸、媽媽、哥哥、弟弟和我。你有沒有兄弟姐妹？\n安同：我沒有弟弟，也沒有妹妹，只有一個姐姐。",
+        vocab: ["家人", "爸爸", "媽媽", "哥哥", "姐姐", "弟弟", "妹妹", "有", "沒有"],
+        grammar: ["有／沒有句型", "量詞（個／口）", "正反問句：有沒有"]
+      },
+      {
+        title: "第一冊 第三課：週末做什麼？",
+        level: "TBCL 1（準 A1）",
+        text: "安同：田中，你喜歡聽音樂嗎？\n田中：我不喜歡聽音樂。我喜歡運動。\n安同：你喜歡打網球嗎？\n田中：我不喜歡打網球。\n安同：你喜歡做什麼？\n田中：打棒球和游泳，你呢？\n安同：我常打籃球，也常踢足球。\n田中：我覺得踢足球很好玩。\n安同：明天是週末，我們早上去踢足球，怎麼樣？\n田中：好啊！",
+        vocab: ["覺得", "好玩", "明天", "週末", "早上", "怎麼樣", "好啊", "常常"],
+        grammar: ["時間詞的位置", "主題句", "副詞順序：也／都"]
+      }
+    ];
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("modeSingleBtn").classList.toggle("active", mode === "single");
+      document.getElementById("modeBatchBtn").classList.toggle("active", mode === "batch");
+      document.getElementById("singleControls").classList.toggle("hidden", mode !== "single");
+      document.getElementById("batchControls").classList.toggle("hidden", mode !== "batch");
+      document.getElementById("outputTitle").textContent =
+        mode === "single" ? "語法點簡報提示詞（單一語法點模式）" : "語法點簡報提示詞（整課／多點批次模式）";
+      updatePrompt();
+    }
+
+    function initLessons(index = 0) {
+      const sel = document.getElementById("lessonSelect");
+      sel.innerHTML = lessons.map((l, i) =>
+        `<option value="${i}" ${i === index ? "selected" : ""}>${esc(l.title)}</option>`
+      ).join("");
+      loadLesson(index);
+    }
+
+    function loadLesson(index) {
+      const l = lessons[index];
+      if (!l) return;
+      document.getElementById("levelSelect").value = l.level || "TBCL 1（準 A1）";
+      document.getElementById("lessonText").value = l.text || "";
+      document.getElementById("grammarListBox").value = (l.grammar || []).join("\n");
+      document.getElementById("vocabListBox").value = (l.vocab || []).join("\n");
+      selectedBatchGrammar = new Set(l.grammar || []);
+      syncGrammarSelection();
+    }
+
+    function onLessonChange() {
+      loadLesson(parseInt(document.getElementById("lessonSelect").value, 10));
+    }
+
+    function getGrammarLines() {
+      return document.getElementById("grammarListBox").value
+        .split(/\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function getVocabLines() {
+      return document.getElementById("vocabListBox").value
+        .split(/\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function syncGrammarSelection() {
+      const lines = getGrammarLines();
+      const list = lines.length ? lines : ["目標語法點"];
+
+      const focusSel = document.getElementById("focusGrammar");
+      const prevFocus = focusSel.value;
+      focusSel.innerHTML = list.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+      if (list.includes(prevFocus)) focusSel.value = prevFocus;
+
+      const filtered = new Set(Array.from(selectedBatchGrammar).filter(g => lines.includes(g)));
+      if (filtered.size === 0 && lines.length > 0) {
+        lines.forEach(g => filtered.add(g));
+      }
+      selectedBatchGrammar = filtered;
+      renderChips(lines);
+      updatePrompt();
+    }
+
+    function renderChips(lines) {
+      const box = document.getElementById("grammarChips");
+      document.getElementById("selectedCountLabel").textContent = `（已選 ${selectedBatchGrammar.size} / ${lines.length} 點）`;
+      if (!lines.length) {
+        box.innerHTML = `<span class="hint-inline">請先在左側「語法點」欄位輸入項目。</span>`;
+        return;
+      }
+      box.innerHTML = lines.map(g => {
+        const checked = selectedBatchGrammar.has(g);
+        return `
+          <label class="chip ${checked ? "selected" : ""}">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleChip('${escJs(g)}', this.checked)" />
+            <span>${esc(g)}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function toggleChip(item, checked) {
+      if (checked) selectedBatchGrammar.add(item);
+      else selectedBatchGrammar.delete(item);
+      renderChips(getGrammarLines());
+      updatePrompt();
+    }
+
+    function toggleAllChips(selectAll) {
+      const lines = getGrammarLines();
+      selectedBatchGrammar = selectAll ? new Set(lines) : new Set();
+      renderChips(lines);
+      updatePrompt();
+    }
+
+    function buildCommonRules() {
+      const rules = [];
+      if (document.getElementById("optAnim").checked) {
+        rules.push("- 每頁資訊依教學步驟點擊出現（先情境／例句 → 再引導觀察 → 最後亮出句型公式），僅用簡單出現或淡入，避免干擾特效。");
+      }
+      if (document.getElementById("optColor").checked) {
+        rules.push("- 全套簡報維持固定顏色分工（例如：目標語法標記、可替換成分、正確例句／偏誤例句各自固定顏色）。");
+      }
+      if (document.getElementById("optErrorContrast").checked) {
+        rules.push("- 請明確設計 1 組 L2 學習者常見偏誤對比（✗ 偏誤句 vs ✓ 正確句），並說明如何用提問引導學生自己發現差異，不直接講一堆文法術語。");
+      }
+      if (document.getElementById("optVisual").checked) {
+        rules.push("- 以語意清楚的對比圖、時間軸、色塊排列或對話氣泡呈現語法功能，降低抽象解釋負擔。");
+      }
+      if (document.getElementById("optWorkstation").checked) {
+        rules.push("- 每張投影片請附上「視覺PROMPT（具體畫面與排版色塊描述）」與「教師備忘錄（至少 2 句引導問句或課堂互動步驟）」。");
+      }
+      return rules.join("\n");
+    }
+
+    function updatePrompt() {
+      const lessonTitle = document.getElementById("lessonSelect").selectedOptions[0]?.textContent || "自訂課次";
+      const level = document.getElementById("levelSelect").value;
+      document.getElementById("anchorBar").textContent = `難度錨點：${lessonTitle} ｜ ${level}`;
+
+      const text = document.getElementById("lessonText").value.trim();
+      const allGrammar = getGrammarLines();
+      const allVocab = getVocabLines();
+      const commonRules = buildCommonRules();
+
+      if (currentMode === "single") {
+        const target = document.getElementById("focusGrammar").value || "目標語法點";
+        const gType = document.getElementById("grammarType").value;
+        const formula = document.getElementById("formulaInput").value.trim();
+        const slides = document.getElementById("slideCount").value;
+
+        document.getElementById("promptOutput").value = `你是一位資深的對外華語（L2）教學設計師，擅長以「投影片作為教學節點」設計語法教學簡報腳本。請依據以下教材資訊，為「單一語法點：${target}」規劃 ${slides} 張投影片。
+
+【教材資訊】
+- 課次與難度錨點：${lessonTitle}（${level}）
+- 本課生詞清單（例句詞彙控制用）：${allVocab.length ? allVocab.join("、") : "未指定"}
+- 本課其他語法點：${allGrammar.length ? allGrammar.join("、") : "無"}
+- 課文：
+${text || "（未填寫課文）"}
+
+【本點設定】
+- 生成模式：單一語法點深度微循環
+- 目標語法點：${target}
+- 教學重心：${gType}
+${formula ? `- 句型公式參考：${formula}` : ""}
+- 投影片張數：${slides} 張
+
+【教學設計要求】
+- 採用「情境導入（Presentation）→ 意義與結構歸納（Comprehension / Form-Meaning-Use）→ 控制操練（Drill）→ 情境產出應用（Practice / Extension）」的微循環。
+- 避免「先講解複雜文法定義再給例句」；優先從課文或貼近學習者生活的對話切入，引導學生觀察規律。
+- 所有例句與練習題的詞彙必須嚴格控制在本課生詞與已學基礎詞彙範圍內，避免出現超綱生詞干擾語法理解。
+${commonRules}
+
+【輸出格式】
+請依序輸出 ${slides} 張投影片的教學節點規劃（標明：Slide 編號、微循環階段、畫面文字與色塊配置、教學引導問句、操練／任務說明）。`;
+      } else {
+        const chosen = allGrammar.filter(g => selectedBatchGrammar.has(g));
+        const targetList = chosen.length ? chosen : allGrammar;
+        const perSlides = document.getElementById("perGrammarSlides").value;
+        const order = document.getElementById("batchOrder").value;
+
+        document.getElementById("promptOutput").value = `你是一位資深的對外華語（L2）教學設計師，擅長以「投影片作為教學節點」設計語法教學簡報腳本。請依據以下教材資訊，為「整課／多點語法批次（共 ${targetList.length} 點）」規劃完整的語法教學簡報腳本。
+
+【教材資訊】
+- 課次與難度錨點：${lessonTitle}（${level}）
+- 本課生詞清單（例句詞彙控制用）：${allVocab.length ? allVocab.join("、") : "未指定"}
+- 課文：
+${text || "（未填寫課文）"}
+
+【批次生成設定】
+- 生成模式：整課／多點批次生成
+- 本次納入語法點（${targetList.length} 點）：${targetList.length ? targetList.join("、") : "未勾選"}
+- 每點投影片張數：${perSlides}
+- 編排方式：${order}
+
+【教學設計要求】
+- 每個語法點皆需包含：情境導入、形式／意義／語用提示、高控制替換操練、低控制情境應用。
+- 避免一次堆砌過多文法術語；所有例句與練習詞彙盡量控制在本課與已學範圍內。
+${commonRules}
+- 整課最後請加 1～2 張「本課語法綜合運用／任務頁」，讓學習者能把多個語法點自然串聯在同一段對話中。
+
+【輸出格式】
+請依語法點逐點輸出完整簡報腳本（標明語法點編號與名稱、Slide 編號、微循環階段、畫面內容與色塊配置、引導問句與互動方式），確保內容完整不截斷。`;
+      }
+    }
+
+    function importJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const raw = JSON.parse(reader.result);
+          const arr = Array.isArray(raw) ? raw : (Array.isArray(raw.lessons) ? raw.lessons : null);
+          if (!arr || !arr.length) {
+            alert("JSON 需為課次陣列或包含 lessons 的物件。");
+            return;
+          }
+          lessons = arr.map((item, i) => ({
+            title: item.title || `匯入課次 ${i + 1}`,
+            level: item.level || item.anchor || "TBCL 1（準 A1）",
+            text: item.text || "",
+            vocab: Array.isArray(item.vocab) ? item.vocab : String(item.vocab || "").split(/[,、\n]/).map(s => s.trim()).filter(Boolean),
+            grammar: Array.isArray(item.grammar) ? item.grammar : String(item.grammar || "").split(/[,、\n]/).map(s => s.trim()).filter(Boolean)
+          }));
+          initLessons(0);
+          alert(`已匯入 ${lessons.length} 課資料！`);
+        } catch {
+          alert("JSON 格式有誤，請檢查後再試。");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+      e.target.value = "";
+    }
+
+    function importTxt(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const content = String(reader.result || "").trim();
+        if (!content) return;
+        const name = file.name.replace(/\.txt$/i, "") || `匯入課文_${lessons.length + 1}`;
+        lessons.push({
+          title: name,
+          level: document.getElementById("levelSelect").value,
+          text: content,
+          vocab: getVocabLines(),
+          grammar: getGrammarLines()
+        });
+        initLessons(lessons.length - 1);
+      };
+      reader.readAsText(file, "utf-8");
+      e.target.value = "";
+    }
+
+    function saveAsNewLesson() {
+      const title = prompt("請輸入課次名稱：", "第一冊 第四課：請問一共多少錢？");
+      if (!title || !title.trim()) return;
+      lessons.push({
+        title: title.trim(),
+        level: document.getElementById("levelSelect").value,
+        text: document.getElementById("lessonText").value,
+        vocab: getVocabLines(),
+        grammar: getGrammarLines()
+      });
+      initLessons(lessons.length - 1);
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(lessons, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lessons.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyPrompt() {
+      const out = document.getElementById("promptOutput");
+      out.select();
+      navigator.clipboard?.writeText(out.value).catch(() => document.execCommand("copy"));
+      const st = document.getElementById("copyStatus");
+      st.textContent = "已複製";
+      setTimeout(() => { st.textContent = ""; }, 2000);
+    }
+
+    function downloadPrompt() {
+      const suffix = currentMode === "single"
+        ? (document.getElementById("focusGrammar").value || "grammar").replace(/[\\/:*?"<>|]/g, "_") + "_single_prompt.txt"
+        : "lesson_grammar_batch_prompt.txt";
+      const blob = new Blob([document.getElementById("promptOutput").value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = suffix;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function escJs(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    initLessons(0);
+  </script>
+</body>
+</html>
