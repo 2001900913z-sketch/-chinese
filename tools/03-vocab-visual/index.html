@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生詞示意表徵圖／影片生成器｜華語備課工作檯</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-soft: #f5f3ff;
+      --info-bg: #eff6ff;
+      --info-border: #2563eb;
+      --info-text: #1e3a8a;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .back-link {
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .back-link:hover { background: var(--surface-alt); }
+
+    .container {
+      max-width: 1280px;
+      margin: 20px auto 60px;
+      padding: 0 20px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.06fr 1.14fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.04rem;
+      font-weight: 700;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .anchor-bar {
+      background: var(--info-bg);
+      border-left: 4px solid var(--info-border);
+      color: var(--info-text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .hint-inline {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+    }
+
+    textarea.text-box {
+      min-height: 98px;
+      resize: vertical;
+    }
+
+    textarea.list-box {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    .vocab-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.82rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .chip input { margin: 0; accent-color: var(--accent); }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+
+    .check-item input { accent-color: var(--accent); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .output-area {
+      width: 100%;
+      min-height: 760px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      resize: vertical;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="brand-title">生詞示意表徵圖／影片生成器</h1>
+        <p class="brand-sub">將抽象詞彙、動作與情境轉化為低歧義 AI 生圖提示詞與動態示範分鏡腳本</p>
+      </div>
+      <a class="back-link" href="../../index.html">← 回備課首頁</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="layout">
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>教材與視覺表徵設定</span>
+            <div class="mode-switch" role="tablist">
+              <button type="button" id="modeSingleBtn" class="mode-btn active" onclick="setMode('single')">單一生詞</button>
+              <button type="button" id="modeBatchBtn" class="mode-btn" onclick="setMode('batch')">整課／多詞批次</button>
+            </div>
+          </div>
+
+          <div class="toolbar-strip">
+            <label class="btn-outline" style="margin:0;">
+              匯入 JSON
+              <input type="file" id="jsonInput" accept=".json,application/json" style="display:none;" onchange="importJson(event)" />
+            </label>
+            <label class="btn-outline" style="margin:0;">
+              匯入 TXT 課文
+              <input type="file" id="txtInput" accept=".txt,text/plain" style="display:none;" onchange="importTxt(event)" />
+            </label>
+            <button type="button" class="btn-outline" onclick="saveAsNewLesson()">存為新課次</button>
+            <button type="button" class="btn-outline" onclick="exportJson()">匯出 JSON</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="lessonSelect">選擇冊課</label>
+              <select id="lessonSelect" onchange="onLessonChange()"></select>
+            </div>
+            <div class="field">
+              <label for="levelSelect">難度等級</label>
+              <select id="levelSelect" onchange="updatePrompt()">
+                <option value="TBCL 1（準 A1）">TBCL 1（準 A1）</option>
+                <option value="TBCL 2（A1–A2）">TBCL 2（A1–A2）</option>
+                <option value="TBCL 3–4（A2–B1）">TBCL 3–4（A2–B1）</option>
+                <option value="TBCL 5 以上（B1+ 中高級）">TBCL 5 以上（B1+ 中高級）</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="anchorBar" class="anchor-bar">
+            難度錨點：第一冊 第一課：歡迎你來台灣！｜TBCL 1（準 A1）
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="vocabListBox">生詞清單 <span class="hint-inline">（一行一個）</span></label>
+              <textarea id="vocabListBox" class="list-box" oninput="syncVocabSelection()"></textarea>
+            </div>
+            <div class="field">
+              <label for="lessonText">課文語境 <span class="hint-inline">（輔助判定詞義）</span></label>
+              <textarea id="lessonText" class="list-box" oninput="updatePrompt()"></textarea>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="mediaType">產出表徵形式</label>
+              <select id="mediaType" onchange="updatePrompt()">
+                <option value="both" selected>圖＋影雙軌併用（靜態圖 Prompt ＋ 5秒動態分鏡）</option>
+                <option value="image">僅靜態示意表徵圖（AI 生圖 Prompt）</option>
+                <option value="video">僅動態示範短片（AI 影片／分鏡腳本）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="artStyle">視覺風格</label>
+              <select id="artStyle" onchange="updatePrompt()">
+                <option value="扁平插畫風（Flat Vector Illustration，乾淨背景、高辨識度）" selected>扁平插畫風（乾淨背景、高辨識度）</option>
+                <option value="寫實生活照風（Realistic Lifestyle Photo，自然光、真實台灣場景）">寫實生活照風（自然光、真實台灣場景）</option>
+                <option value="溫暖手繪水彩風（Warm Editorial Watercolor，柔和低干擾）">溫暖手繪水彩風（柔和低干擾）</option>
+                <option value="極簡線條圖標風（Minimalist Line Icon / Infographic）">極簡線條圖標風（圖標感）</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 單一生詞設定 -->
+          <div id="singleControls">
+            <div class="grid-2">
+              <div class="field">
+                <label for="focusVocab">目標生詞</label>
+                <select id="focusVocab" onchange="updatePrompt()"></select>
+              </div>
+              <div class="field">
+                <label for="vocabCategory">詞彙視覺化類型</label>
+                <select id="vocabCategory" onchange="updatePrompt()">
+                  <option value="具體名詞（實物聚焦）">具體名詞（實物聚焦）</option>
+                  <option value="動作動詞（關鍵動作瞬間／前後變化）">動作動詞（關鍵動作／連續動作）</option>
+                  <option value="抽象名詞／社會概念（典型互動情境）">抽象詞／禮貌語（典型互動情境）</option>
+                  <option value="狀態／情感形容詞（表情與肢體對比）">狀態／情感形容詞（表情與對比）</option>
+                  <option value="程度／頻率副詞（量尺或時間軸視覺化）">程度／頻率副詞（量尺／時間軸）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="customNote">情境補充／文化備註 <span class="hint-inline">（選填）</span></label>
+              <input type="text" id="customNote" placeholder="例如：設定在台北捷運站／強調雙手微笑遞名片／避免出現英文字" oninput="updatePrompt()" />
+            </div>
+          </div>
+
+          <!-- 批次設定 -->
+          <div id="batchControls" class="hidden">
+            <div class="field">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <label style="margin:0;">勾選要批次生成的生詞 <span id="selectedCountLabel" class="hint-inline"></span></label>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn-outline" onclick="toggleAllChips(true)">全選本課</button>
+                  <button type="button" class="btn-outline" onclick="toggleAllChips(false)">清空</button>
+                </div>
+              </div>
+              <div id="vocabChips" class="vocab-chips"></div>
+            </div>
+
+            <div class="field">
+              <label for="batchNote">整課統一視覺規範 <span class="hint-inline">（選填）</span></label>
+              <input type="text" id="batchNote" placeholder="例如：統一使用同一組台灣大學生角色、浅米色乾淨背景、無文字" oninput="updatePrompt()" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>防干擾與 Prompt 輸出設定</label>
+            <div class="check-row">
+              <label class="check-item">
+                <input type="checkbox" id="optNoText" checked onchange="updatePrompt()" />
+                <span>畫面嚴禁生成文字（避免 AI 錯字）</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optBilingual" checked onchange="updatePrompt()" />
+                <span>附英文 AI 生圖／生影 Prompt</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optNegative" checked onchange="updatePrompt()" />
+                <span>附負面提示詞（Negative Prompt）</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optTeacherCheck" checked onchange="updatePrompt()" />
+                <span>附課堂看圖提問句（檢核詞義）</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" class="btn-primary" onclick="updatePrompt()">生成提示詞</button>
+            <button type="button" class="btn-secondary" onclick="copyPrompt()">複製提示詞</button>
+            <button type="button" class="btn-secondary" onclick="downloadPrompt()">下載 .txt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="outputTitle">生詞視覺表徵提示詞（單一生詞模式）</span>
+          <span id="copyStatus" style="font-size:0.82rem;color:#7c3aed;font-weight:600;"></span>
+        </div>
+        <textarea id="promptOutput" class="output-area" readonly></textarea>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let currentMode = "single";
+    let selectedBatchVocab = new Set();
+
+    let lessons = [
+      {
+        title: "第一冊 第一課：歡迎你來台灣！",
+        level: "TBCL 1（準 A1）",
+        text: "明華：請問你是陳月美小姐嗎？\n月美：是的。謝謝你來接我們。\n明華：不客氣，我是李明華。\n月美：這是王先生。\n開文：你好，我姓王，叫開文。\n明華：你們好，歡迎你們來台灣。",
+        vocab: ["先生", "你好", "姓", "叫", "你們", "歡迎", "台灣", "客氣"]
+      },
+      {
+        title: "第一冊 第二課：我的家人",
+        level: "TBCL 1（準 A1）",
+        text: "安同：月美，這是誰？\n月美：這是我爸爸、媽媽，還有我弟弟。\n安同：你們家有幾個人？\n月美：我們家有五個人：爸爸、媽媽、哥哥、弟弟和我。你有沒有兄弟姐妹？\n安同：我沒有弟弟，也沒有妹妹，只有一個姐姐。",
+        vocab: ["家人", "爸爸", "媽媽", "哥哥", "姐姐", "弟弟", "妹妹", "有", "沒有"]
+      },
+      {
+        title: "第一冊 第三課：週末做什麼？",
+        level: "TBCL 1（準 A1）",
+        text: "安同：田中，你喜歡聽音樂嗎？\n田中：我不喜歡聽音樂。我喜歡運動。\n安同：你喜歡打網球嗎？\n田中：我不喜歡打網球。\n安同：你喜歡做什麼？\n田中：打棒球和游泳，你呢？\n安同：我常打籃球，也常踢足球。\n田中：我覺得踢足球很好玩。\n安同：明天是週末，我們早上去踢足球，怎麼樣？\n田中：好啊！",
+        vocab: ["覺得", "好玩", "明天", "週末", "早上", "怎麼樣", "好啊", "常常"]
+      }
+    ];
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("modeSingleBtn").classList.toggle("active", mode === "single");
+      document.getElementById("modeBatchBtn").classList.toggle("active", mode === "batch");
+      document.getElementById("singleControls").classList.toggle("hidden", mode !== "single");
+      document.getElementById("batchControls").classList.toggle("hidden", mode !== "batch");
+      document.getElementById("outputTitle").textContent =
+        mode === "single" ? "生詞視覺表徵提示詞（單一生詞模式）" : "生詞視覺表徵提示詞（整課／多詞批次模式）";
+      updatePrompt();
+    }
+
+    function initLessons(index = 0) {
+      const sel = document.getElementById("lessonSelect");
+      sel.innerHTML = lessons.map((l, i) =>
+        `<option value="${i}" ${i === index ? "selected" : ""}>${esc(l.title)}</option>`
+      ).join("");
+      loadLesson(index);
+    }
+
+    function loadLesson(index) {
+      const l = lessons[index];
+      if (!l) return;
+      document.getElementById("levelSelect").value = l.level || "TBCL 1（準 A1）";
+      document.getElementById("lessonText").value = l.text || "";
+      document.getElementById("vocabListBox").value = (l.vocab || []).join("\n");
+      selectedBatchVocab = new Set(l.vocab || []);
+      syncVocabSelection();
+    }
+
+    function onLessonChange() {
+      loadLesson(parseInt(document.getElementById("lessonSelect").value, 10));
+    }
+
+    function getVocabLines() {
+      return document.getElementById("vocabListBox").value
+        .split(/\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function syncVocabSelection() {
+      const lines = getVocabLines();
+      const list = lines.length ? lines : ["目標生詞"];
+
+      const focusSel = document.getElementById("focusVocab");
+      const prevFocus = focusSel.value;
+      focusSel.innerHTML = list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+      if (list.includes(prevFocus)) focusSel.value = prevFocus;
+
+      const filtered = new Set(Array.from(selectedBatchVocab).filter(v => lines.includes(v)));
+      if (filtered.size === 0 && lines.length > 0) {
+        lines.forEach(v => filtered.add(v));
+      }
+      selectedBatchVocab = filtered;
+      renderChips(lines);
+      updatePrompt();
+    }
+
+    function renderChips(lines) {
+      const box = document.getElementById("vocabChips");
+      document.getElementById("selectedCountLabel").textContent = `（已選 ${selectedBatchVocab.size} / ${lines.length} 詞）`;
+      if (!lines.length) {
+        box.innerHTML = `<span class="hint-inline">請先在左側「生詞清單」輸入項目。</span>`;
+        return;
+      }
+      box.innerHTML = lines.map(v => {
+        const checked = selectedBatchVocab.has(v);
+        return `
+          <label class="chip ${checked ? "selected" : ""}">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleChip('${escJs(v)}', this.checked)" />
+            <span>${esc(v)}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function toggleChip(item, checked) {
+      if (checked) selectedBatchVocab.add(item);
+      else selectedBatchVocab.delete(item);
+      renderChips(getVocabLines());
+      updatePrompt();
+    }
+
+    function toggleAllChips(selectAll) {
+      const lines = getVocabLines();
+      selectedBatchVocab = selectAll ? new Set(lines) : new Set();
+      renderChips(lines);
+      updatePrompt();
+    }
+
+    function getMediaRequirements() {
+      const mt = document.getElementById("mediaType").value;
+      if (mt === "image") {
+        return "- 靜態示意表徵圖：提供「主體構圖、人物表情／肢體、關鍵物件、背景留白」的完整描述，確保學生一眼能猜出目標詞義。";
+      }
+      if (mt === "video") {
+        return "- 動態示範短片（約 5～6 秒，16:9 教學比例）：拆解為「0–2 秒情境建立 → 2–4 秒關鍵動作／轉折 → 4–6 秒定格強調」的分鏡腳本與運鏡指令。";
+      }
+      return `- 靜態示意表徵圖：提供主體構圖、人物表情／肢體、關鍵物件與乾淨背景的完整描述。\n- 動態示範短片（約 5～6 秒）：提供「0–2 秒情境建立 → 2–4 秒關鍵動作／轉折 → 4–6 秒定格強調」的分鏡與運鏡描述。`;
+    }
+
+    function buildCommonRules() {
+      const rules = [];
+      if (document.getElementById("optNoText").checked) {
+        rules.push("- 畫面嚴禁出現任何文字、招牌、對話框文字或浮水印（no text, no subtitles, no Chinese characters, no speech bubbles），避免 AI 產生錯別字干擾學習。");
+      }
+      if (document.getElementById("optBilingual").checked) {
+        rules.push("- 請同時提供「中文畫面說明」與可直接貼入 AI 工具使用的「英文 Prompt（English Image/Video Generation Prompt）」。");
+      }
+      if (document.getElementById("optNegative").checked) {
+        rules.push("- 附上精簡的「Negative Prompt（負面提示詞）」，排除多餘背景雜物、肢體變形與文字浮水印。");
+      }
+      if (document.getElementById("optTeacherCheck").checked) {
+        rules.push("- 附上 1～2 句「課堂看圖／看片引導問句（難度控制在目標等級內）」，讓教師展示畫面後能立即做意義檢核。");
+      }
+      return rules.join("\n");
+    }
+
+    function updatePrompt() {
+      const lessonTitle = document.getElementById("lessonSelect").selectedOptions[0]?.textContent || "自訂課次";
+      const level = document.getElementById("levelSelect").value;
+      document.getElementById("anchorBar").textContent = `難度錨點：${lessonTitle} ｜ ${level}`;
+
+      const text = document.getElementById("lessonText").value.trim();
+      const allVocab = getVocabLines();
+      const style = document.getElementById("artStyle").value;
+      const mediaReq = getMediaRequirements();
+      const commonRules = buildCommonRules();
+
+      if (currentMode === "single") {
+        const target = document.getElementById("focusVocab").value || "目標生詞";
+        const cat = document.getElementById("vocabCategory").value;
+        const note = document.getElementById("customNote").value.trim();
+
+        document.getElementById("promptOutput").value = `你是一位精通「對外華語視覺化教學（Visual Scaffolding）」與 AI 圖像／影片提示詞工程的教學設計師。請為以下單一生詞設計「低歧義、高辨識度、無文字干擾」的示意表徵圖／動態示範腳本，減少教師單靠翻譯解釋。
+
+【教材資訊】
+- 課次與難度錨點：${lessonTitle}（${level}）
+- 目標生詞：${target}
+- 詞彙視覺化類型：${cat}
+- 課文語境：
+${text || "（未填寫課文）"}
+
+【視覺設計設定】
+- 視覺風格：${style}
+${note ? `- 情境／文化補充：${note}` : ""}
+
+【產出項目】
+${mediaReq}
+${commonRules}
+
+【輸出格式】
+請依序輸出：
+1. 視覺核心概念（說明如何讓「${target}」一眼被看懂、避免誤解為其他詞義）
+2. 靜態圖與／或動態分鏡的中文設計說明
+3. 可直接複製使用的英文 AI Prompt（含風格與構圖關鍵詞）
+4. Negative Prompt 與課堂引導提問`;
+      } else {
+        const chosen = allVocab.filter(v => selectedBatchVocab.has(v));
+        const targetList = chosen.length ? chosen : allVocab;
+        const batchNote = document.getElementById("batchNote").value.trim();
+
+        document.getElementById("promptOutput").value = `你是一位精通「對外華語視覺化教學（Visual Scaffolding）」與 AI 圖像／影片提示詞工程的教學設計師。請為以下整課／多詞批次（共 ${targetList.length} 詞）逐一設計「低歧義、風格高度一致」的生詞示意表徵圖／動態示範 Prompt。
+
+【教材資訊】
+- 課次與難度錨點：${lessonTitle}（${level}）
+- 本次批次生詞（${targetList.length} 詞）：${targetList.length ? targetList.join("、") : "未勾選"}
+- 課文語境：
+${text || "（未填寫課文）"}
+
+【整課統一視覺規範】
+- 視覺風格：${style}
+${batchNote ? `- 補充統一規範：${batchNote}` : "- 建議全課沿用同一組台灣生活角色與乾淨背景色調，降低學習者視覺切換負荷。"}
+
+【產出項目】
+${mediaReq}
+${commonRules}
+
+【輸出格式】
+請以清晰編號逐詞輸出（標明：生詞、視覺類型判定、核心畫面／動態說明、英文 AI Prompt、Negative Prompt、引導問句），並確保每個勾選的生詞皆完整產出不遺漏。`;
+      }
+    }
+
+    function importJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const raw = JSON.parse(reader.result);
+          const arr = Array.isArray(raw) ? raw : (Array.isArray(raw.lessons) ? raw.lessons : null);
+          if (!arr || !arr.length) {
+            alert("JSON 需為課次陣列或包含 lessons 的物件。");
+            return;
+          }
+          lessons = arr.map((item, i) => ({
+            title: item.title || `匯入課次 ${i + 1}`,
+            level: item.level || item.anchor || "TBCL 1（準 A1）",
+            text: item.text || "",
+            vocab: Array.isArray(item.vocab) ? item.vocab : String(item.vocab || "").split(/[,、\n]/).map(s => s.trim()).filter(Boolean)
+          }));
+          initLessons(0);
+          alert(`已匯入 ${lessons.length} 課資料！`);
+        } catch {
+          alert("JSON 格式有誤，請檢查後再試。");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+      e.target.value = "";
+    }
+
+    function importTxt(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const content = String(reader.result || "").trim();
+        if (!content) return;
+        const name = file.name.replace(/\.txt$/i, "") || `匯入課文_${lessons.length + 1}`;
+        lessons.push({
+          title: name,
+          level: document.getElementById("levelSelect").value,
+          text: content,
+          vocab: getVocabLines()
+        });
+        initLessons(lessons.length - 1);
+      };
+      reader.readAsText(file, "utf-8");
+      e.target.value = "";
+    }
+
+    function saveAsNewLesson() {
+      const title = prompt("請輸入課次名稱：", "第一冊 第四課：請問一共多少錢？");
+      if (!title || !title.trim()) return;
+      lessons.push({
+        title: title.trim(),
+        level: document.getElementById("levelSelect").value,
+        text: document.getElementById("lessonText").value,
+        vocab: getVocabLines()
+      });
+      initLessons(lessons.length - 1);
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(lessons, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lessons.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyPrompt() {
+      const out = document.getElementById("promptOutput");
+      out.select();
+      navigator.clipboard?.writeText(out.value).catch(() => document.execCommand("copy"));
+      const st = document.getElementById("copyStatus");
+      st.textContent = "已複製";
+      setTimeout(() => { st.textContent = ""; }, 2000);
+    }
+
+    function downloadPrompt() {
+      const suffix = currentMode === "single"
+        ? (document.getElementById("focusVocab").value || "vocab").replace(/[\\/:*?"<>|]/g, "_") + "_visual_prompt.txt"
+        : "lesson_vocab_visual_batch_prompt.txt";
+      const blob = new Blob([document.getElementById("promptOutput").value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = suffix;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function escJs(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    initLessons(0);
+  </script>
+</body>
+</html>
