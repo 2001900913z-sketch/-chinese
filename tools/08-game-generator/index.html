@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>像素故事闖關遊戲 Prompt 生成器（08）｜華語備課工作檯</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --surface: #fffdf9;
+      --soft: #f7f4ed;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #ddd4c5;
+      --accent: #b45309;
+      --accent-dark: #92400e;
+      --accent-soft: #fef3c7;
+      --code-bg: #0b1120;
+      --code-fg: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: radial-gradient(circle at top right, #fff7ed 0%, var(--bg) 55%);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .topbar {
+      background: rgba(255, 253, 249, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-in {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar h1 { margin: 0; font-size: 1.2rem; }
+    .topbar p { margin: 2px 0 0; font-size: .84rem; color: var(--muted); }
+    .back {
+      text-decoration: none;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: .84rem;
+      font-weight: 700;
+      background: #fff;
+    }
+    .wrap {
+      max-width: 1400px;
+      margin: 20px auto 60px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 500px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) { .wrap { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(30, 41, 59, .05);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0 0 12px;
+      font-size: .98rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    label { display: block; font-size: .81rem; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: .85rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .theme-preview {
+      margin-top: 10px;
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: inset 0 0 36px rgba(0,0,0,.28);
+    }
+    .theme-preview .badge {
+      display: inline-block;
+      font-size: .74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.2);
+      margin-bottom: 4px;
+    }
+    .custom-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1px dashed #d97706;
+    }
+    .quest-item {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .quest-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: .84rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: .84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-p { background: var(--accent); color: #fff; }
+    .btn-p:hover { background: var(--accent-dark); }
+    .btn-s { background: #e2e8f0; color: var(--ink); }
+    .btn-o { background: #fff; color: var(--accent-dark); border: 1.5px solid var(--accent); }
+    .btn-sm { padding: 4px 9px; font-size: .78rem; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .checks { display: flex; flex-wrap: wrap; gap: 10px 14px; font-size: .82rem; margin-top: 10px; }
+    .checks label { display: inline-flex; align-items: center; gap: 5px; margin: 0; cursor: pointer; }
+    .checks input { width: auto; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tab {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      border-radius: 9px;
+      padding: 7px 13px;
+      font-size: .84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .prompt-out {
+      width: 100%;
+      min-height: 640px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: .83rem;
+      line-height: 1.65;
+      resize: vertical;
+    }
+    .warn-box {
+      background: var(--accent-soft);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: .82rem;
+      margin-bottom: 10px;
+    }
+    .toast { font-size: .82rem; color: #166534; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div>
+        <h1>像素故事闖關遊戲 Prompt 生成器（08）</h1>
+        <p>依課程自動匹配遊戲情境與精緻像素美編，支援教師想法微調、錯題本與完整結局規格</p>
+      </div>
+      <a class="back" href="../../index.html">← 回備課首頁</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div>
+      <section class="card">
+        <div class="card-title">
+          <span>1. 課程情境、美編風格與 RPG 設定</span>
+          <select id="presetSel" onchange="loadPreset()" style="width:auto;font-size:.8rem;padding:5px 8px;">
+            <option value="deepMarket">範本：夜市與果園三區冒險</option>
+            <option value="innMystery">範本：海邊旅館線索推理</option>
+            <option value="cityTransit">範本：城市問路與搭車任務</option>
+            <option value="custom">空白自訂</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="courseName">教材／課次（影響自動情境推薦）</label>
+            <input id="courseName" oninput="autoDetectSceneIfNeeded(); saveAndRender();" />
+          </div>
+          <div>
+            <label for="levelTag">學習階段</label>
+            <select id="levelTag" onchange="saveAndRender()">
+              <option value="初級 A1（零起點／剛學拼音）">初級 A1（零起點／剛學拼音）</option>
+              <option value="初級 A2（基礎會話與短句）" selected>初級 A2（基礎會話與短句）</option>
+              <option value="中級 B1（段落與語法辨析）">中級 B1（段落與語法辨析）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label for="sceneStyle">遊戲情境與美編主題</label>
+            <select id="sceneStyle" onchange="saveAndRender()">
+              <option value="auto">自動依課程匹配（推薦）</option>
+              <option value="night_market">台式夜市燈籠風（暖金／木攤／光暈）</option>
+              <option value="coastal_inn">海濱黃昏旅館風（珊瑚夕陽／地毯／相簿）</option>
+              <option value="city_transit">都市街角捷運風（青藍霓虹／斑馬線／站牌）</option>
+              <option value="ink_festival">書院祭典微光風（宣紙／朱印／紙燈籠）</option>
+            </select>
+          </div>
+          <div>
+            <label for="artDensity">美編精細度</label>
+            <select id="artDensity" onchange="saveAndRender()">
+              <option value="高沉浸（逐格精靈＋光影粒子＋轉場動畫）" selected>高沉浸（逐格精靈＋光影粒子＋轉場動畫）</option>
+              <option value="精緻像素（雙層地形＋氣泡對話＋音效）">精緻像素（雙層地形＋氣泡對話＋音效）</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="scenePreview" class="theme-preview"></div>
+
+        <div style="margin-top:10px;">
+          <label for="storyTitle">故事名稱與主線劇情</label>
+          <input id="storyTitle" oninput="saveAndRender()" />
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label for="zonesInput">地圖區域（逗號分隔，含傳送點）</label>
+            <input id="zonesInput" oninput="saveAndRender()" />
+          </div>
+          <div>
+            <label for="sessionMinutes">預計遊玩時長</label>
+            <select id="sessionMinutes" onchange="saveAndRender()">
+              <option value="10–15 分鐘（課堂暖身）">10–15 分鐘（課堂暖身）</option>
+              <option value="20–30 分鐘（完整闖關）" selected>20–30 分鐘（完整闖關）</option>
+              <option value="30–45 分鐘（分組競賽／回家作業）">30–45 分鐘（分組競賽／回家作業）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="checks">
+          <label><input type="checkbox" id="optHearts" checked onchange="saveAndRender()" /> 體力心心＋複習站回血</label>
+          <label><input type="checkbox" id="optItems" checked onchange="saveAndRender()" /> 關鍵道具解鎖門禁</label>
+          <label><input type="checkbox" id="optTwoStep" checked onchange="saveAndRender()" /> 二段式對話（聽辨＋重組）</label>
+          <label><input type="checkbox" id="optMistakeBook" checked onchange="saveAndRender()" /> 錯題本與通關報告匯出</label>
+          <label><input type="checkbox" id="optAudio" checked onchange="saveAndRender()" /> zh-TW 語音朗讀</label>
+          <label><input type="checkbox" id="optStrictVocab" checked onchange="saveAndRender()" /> 嚴格防超綱</label>
+        </div>
+
+        <div class="custom-box">
+          <div style="font-size:.86rem;font-weight:800;color:var(--accent-dark);margin-bottom:6px;">
+            ✏️ 教師自訂想法與微調（會直接寫入 Prompt）
+          </div>
+          <label for="teacherNotes">教學巧思／互動微調</label>
+          <textarea id="teacherNotes" rows="2" placeholder="例如：某位 NPC 可以先用生活口語提示再問問題；答錯時不要直接給答案，先給語法槽位提示。" oninput="saveAndRender()"></textarea>
+
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label for="artNotes">美編／畫面微調</label>
+              <input id="artNotes" placeholder="例如：投影字體放大、保留暖色燈籠氛圍" oninput="saveAndRender()" />
+            </div>
+            <div>
+              <label for="endingNotes">結局收尾想法</label>
+              <input id="endingNotes" placeholder="例如：讓學生選一位 NPC 送出感謝卡" oninput="saveAndRender()" />
+            </div>
+          </div>
+
+          <div style="margin-top:8px;">
+            <label for="avoidNotes">禁用／避雷限制</label>
+            <input id="avoidNotes" placeholder="例如：不要出現注音符號、避免提到考試或扣分壓力" oninput="saveAndRender()" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>2. 區域 NPC、支線與任務卡</span>
+          <button type="button" class="btn btn-p btn-sm" onclick="addQuest()">＋ 新增關卡</button>
+        </div>
+        <div id="questList"></div>
+
+        <div class="row" style="margin-top:8px;">
+          <label class="btn btn-s btn-sm" style="margin:0;">
+            匯入 JSON
+            <input type="file" accept=".json,application/json" hidden onchange="importJson(event)" />
+          </label>
+          <button type="button" class="btn btn-s btn-sm" onclick="exportJson()">匯出 JSON</button>
+          <button type="button" class="btn btn-s btn-sm" onclick="openBatchModal()">批次貼上 TXT</button>
+        </div>
+        <div id="batchBox" style="display:none;margin-top:10px;">
+          <label for="batchText">每行一關：區域｜NPC｜角色定位(主線/支線/守門)｜任務型態｜目標｜拼音｜正解｜干擾1,干擾2,干擾3｜解鎖道具｜語法說明</label>
+          <textarea id="batchText" rows="4" placeholder="夜市入口｜攤販阿伯｜主線｜聽辨選詞｜芒果｜máng guǒ｜黃色、香香的｜紅色很酸,綠色很辣,黑色很苦｜黃色果籃｜狀態動詞重疊"></textarea>
+          <div class="row" style="margin-top:6px;">
+            <button type="button" class="btn btn-p btn-sm" onclick="applyBatch()">套用取代</button>
+            <button type="button" class="btn btn-s btn-sm" onclick="openBatchModal(false)">取消</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-title">
+        <span>3. 生成的深度 RPG＋美編 Prompt（可手動微調）</span>
+        <span id="copyToast" class="toast"></span>
+      </div>
+
+      <div id="validationBox" class="warn-box"></div>
+
+      <div class="tabs">
+        <button type="button" class="tab active" id="tab-full" onclick="setMode('full')">完整 RPG＋美編 Prompt</button>
+        <button type="button" class="tab" id="tab-art" onclick="setMode('art')">美術與 UI 規格版</button>
+        <button type="button" class="tab" id="tab-json" onclick="setMode('json')">結構化 JSON 規格</button>
+      </div>
+
+      <div class="row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-p" onclick="copyPrompt()">📋 一鍵複製 Prompt</button>
+        <button type="button" class="btn btn-o" onclick="downloadPrompt()">💾 下載 .md 檔</button>
+        <button type="button" class="btn btn-s" onclick="resetManualEdit()">↺ 還原自動生成</button>
+      </div>
+
+      <textarea id="promptOutput" class="prompt-out" oninput="manualEdited = true"></textarea>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "tool08_pixel_rpg_prompt_v4";
+
+    const SCENE_THEMES = {
+      night_market: {
+        label: "台式夜市燈籠風",
+        gradient: "linear-gradient(135deg, #451a03 0%, #92400e 55%, #d97706 100%)",
+        palette: "深焙琥珀夜空、暖金燈籠光暈、木質果攤、紅燈籠搖曳、雨後石板微反光",
+        props: "水果攤遮雨棚、吊掛燈籠、價目木牌、飲料冰櫃、發光舞台拱門"
+      },
+      coastal_inn: {
+        label: "海濱黃昏旅館風",
+        gradient: "linear-gradient(135deg, #312e81 0%, #9d174d 55%, #fb923c 100%)",
+        palette: "黃昏珊瑚漸層、暖米地毯、深胡桃木櫃檯、海浪藍綠邊框、拍立得相框",
+        props: "落地窗夕陽光束、迎賓櫃檯、相機腳架、海景陽台欄杆、復古吊燈"
+      },
+      city_transit: {
+        label: "都市街角捷運風",
+        gradient: "linear-gradient(135deg, #0f172a 0%, #0369a1 60%, #14b8a6 100%)",
+        palette: "深藍夜幕、青綠站牌、明黃斑馬線、柔和霓虹招牌、指示箭頭",
+        props: "捷運出入口、公車候車亭、紅綠燈號誌、地圖看板、行李推車"
+      },
+      ink_festival: {
+        label: "書院祭典微光風",
+        gradient: "linear-gradient(135deg, #1f2937 0%, #7f1d1d 55%, #ca8a04 100%)",
+        palette: "墨黑底色、朱砂印章紅、宣紙米白、描金窗花、燭火粒子",
+        props: "書院牌樓、竹簡書架、祭典彩旗、石燈籠、卷軸結算台"
+      }
+    };
+
+    const PRESETS = {
+      deepMarket: {
+        course: "《當代中文課程》第1冊 第6–7課（買水果與喜好變化）",
+        level: "初級 A2（基礎會話與短句）",
+        sceneStyle: "auto",
+        artDensity: "高沉浸（逐格精靈＋光影粒子＋轉場動畫）",
+        title: "夜市與果園三區大冒險：找回失蹤的聚會菜單",
+        zones: "夜市入口, 果園小徑, 聚會廣場",
+        minutes: "20–30 分鐘（完整闖關）",
+        teacherNotes: "", artNotes: "", endingNotes: "", avoidNotes: "",
+        opts: { hearts: true, items: true, twoStep: true, mistakeBook: true, audio: true, strictVocab: true },
+        quests: [
+          { zone: "夜市入口", npc: "攤販阿伯", role: "主線", qType: "聽辨＋選詞", target: "芒果", pinyin: "máng guǒ", answer: "黃色、香香的、甜甜的", distractors: "紅色、很酸, 綠色、苦苦的, 黑色、沒味道", rewardItem: "黃色果籃", grammar: "先答顏色與味道，再解鎖「吃吃看」試吃線索" },
+          { zone: "夜市入口", npc: "店員小美", role: "支線", qType: "句型重組", target: "給妳一塊／吃吃看", pinyin: "gěi nǐ yí kuài chī chī kàn", answer: "給妳一塊吃吃看", distractors: "看吃吃給妳一塊, 吃看一塊給妳, 妳給吃看一塊", rewardItem: "試吃券", grammar: "動詞重疊＋看表示嘗試；完成可換回血飲料" },
+          { zone: "果園小徑", npc: "旅人田中", role: "主線", qType: "情境判斷", target: "以前不喜歡吃芒果，現在很喜歡了", pinyin: "yǐ qián...xiàn zài...le", answer: "前後喜好發生轉變", distractors: "從來沒吃過, 未來打算賣掉, 正在下雨", rewardItem: "西瓜地圖碎片", grammar: "對比「以前」與「現在……了」，開啟通往聚會廣場的木橋" },
+          { zone: "聚會廣場", npc: "活動主持人", role: "守門／最終試煉", qType: "二段式綜合", target: "哪一個是旅館的老闆？／穿紅衣服的是誰？", pinyin: "nǎ yí gè shì lǎo bǎn?", answer: "先指認外觀特徵，再完成完整問答句", distractors: "只看顏色不看人, 直接背課文頁碼, 跳過提問", rewardItem: "聚會徽章", grammar: "需集齊前兩區道具才能挑戰最終問答，通關顯示總結與錯題清單" }
+        ]
+      },
+      innMystery: {
+        course: "《當代中文課程》第1冊 第8課（旅館認人與線索）",
+        level: "初級 A2（基礎會話與短句）",
+        sceneStyle: "auto",
+        artDensity: "高沉浸（逐格精靈＋光影粒子＋轉場動畫）",
+        title: "海邊旅館線索推理：找出照片裡的四個人",
+        zones: "旅館大廳, 海景陽台, 餐廳",
+        minutes: "20–30 分鐘（完整闖關）",
+        teacherNotes: "", artNotes: "", endingNotes: "", avoidNotes: "",
+        opts: { hearts: true, items: true, twoStep: true, mistakeBook: true, audio: true, strictVocab: true },
+        quests: [
+          { zone: "旅館大廳", npc: "櫃檯人員", role: "主線", qType: "聽辨＋選詞", target: "穿紅衣服的", pinyin: "chuān hóng yī fu de", answer: "女朋友", distractors: "旅館的老闆, 老闆的弟弟, 司機", rewardItem: "紅絲帶線索", grammar: "子句修飾名詞指認人物" },
+          { zone: "海景陽台", npc: "攝影師", role: "主線", qType: "句型重組", target: "矮的／是／旅館的／老闆", pinyin: "ǎi de shì lǚ guǎn de lǎo bǎn", answer: "矮的是旅館的老闆", distractors: "老闆是矮的旅館, 旅館矮的是老闆, 的是矮老闆旅館", rewardItem: "底片鑰匙", grammar: "形容詞＋的作主語指稱對象" },
+          { zone: "餐廳", npc: "老闆太太", role: "守門／最終試煉", qType: "情境判斷", target: "因為人比較少，所以旅館不太貴", pinyin: "yīn wèi...suǒ yǐ...", answer: "原因在「因為」後，結果在「所以」後", distractors: "兩句可隨意顛倒, 只能用「但是」連接, 否定句不能用", rewardItem: "海景通行證", grammar: "因果複句邏輯檢核" }
+        ]
+      },
+      cityTransit: {
+        course: "《當代中文課程》第2冊 交通與問路",
+        level: "初級 A2（基礎會話與短句）",
+        sceneStyle: "auto",
+        artDensity: "高沉浸（逐格精靈＋光影粒子＋轉場動畫）",
+        title: "台北街角大挑戰：準時抵達音樂廳",
+        zones: "捷運站口, 十字路口, 音樂廳前",
+        minutes: "20–30 分鐘（完整闖關）",
+        teacherNotes: "", artNotes: "", endingNotes: "", avoidNotes: "",
+        opts: { hearts: true, items: true, twoStep: true, mistakeBook: true, audio: true, strictVocab: true },
+        quests: [
+          { zone: "捷運站口", npc: "站務員", role: "主線", qType: "聽辨＋選詞", target: "往左邊走", pinyin: "wǎng zuǒ biān zǒu", answer: "左轉後直走", distractors: "搭電梯下樓, 原地折返, 往右邊跑", rewardItem: "路線卡", grammar: "往＋方向＋動詞" },
+          { zone: "十字路口", npc: "交警／路人", role: "句型重組", target: "坐捷運／比／開車／快", pinyin: "zuò jié yùn bǐ kāi chē kuài", answer: "坐捷運比開車快", distractors: "比捷運坐開車快, 開車比坐捷運快, 捷運坐比快開車", rewardItem: "悠遊感應光", grammar: "比較句結構" }
+        ]
+      },
+      custom: {
+        course: "", level: "初級 A2（基礎會話與短句）", sceneStyle: "auto",
+        artDensity: "高沉浸（逐格精靈＋光影粒子＋轉場動畫）",
+        title: "", zones: "區域一, 區域二", minutes: "20–30 分鐘（完整闖關）",
+        teacherNotes: "", artNotes: "", endingNotes: "", avoidNotes: "",
+        opts: { hearts: true, items: true, twoStep: true, mistakeBook: true, audio: true, strictVocab: true },
+        quests: [{ zone: "區域一", npc: "NPC 1", role: "主線", qType: "聽辨＋選詞", target: "", pinyin: "", answer: "", distractors: "", rewardItem: "", grammar: "" }]
+      }
+    };
+
+    let state = loadState();
+    let outputMode = "full";
+    let manualEdited = false;
+
+    function detectSceneKey(courseText, titleText) {
+      const s = `${courseText} ${titleText}`.toLowerCase();
+      if (/旅館|照片|家人|朋友|聚會|推理/.test(s)) return "coastal_inn";
+      if (/捷運|交通|問路|車站|公車|地圖|方向/.test(s)) return "city_transit";
+      if (/節慶|書院|祭典|古文|成語|文化|歷史/.test(s)) return "ink_festival";
+      return "night_market";
+    }
+
+    function getActiveScene() {
+      const mode = document.getElementById("sceneStyle").value;
+      const key = mode === "auto" ? detectSceneKey(state.course, state.title) : mode;
+      return { key, ...SCENE_THEMES[key], isAuto: mode === "auto" };
+    }
+
+    function autoDetectSceneIfNeeded() {
+      if (document.getElementById("sceneStyle").value === "auto") renderScenePreview();
+    }
+
+    function renderScenePreview() {
+      const sc = getActiveScene();
+      const box = document.getElementById("scenePreview");
+      box.style.background = sc.gradient;
+      box.innerHTML = `
+        <div class="badge">${sc.isAuto ? "自動匹配情境" : "手動指定情境"}・${esc(sc.label)}</div>
+        <div style="font-size:.86rem;font-weight:700;">色票與光影：${esc(sc.palette)}</div>
+        <div style="font-size:.78rem;opacity:.92;margin-top:2px;">場景物件：${esc(sc.props)}</div>
+      `;
+    }
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (raw && Array.isArray(raw.quests)) return raw;
+      } catch {}
+      return structuredClone(PRESETS.deepMarket);
+    }
+
+    function syncFormFromState() {
+      document.getElementById("courseName").value = state.course || "";
+      document.getElementById("levelTag").value = state.level || PRESETS.deepMarket.level;
+      document.getElementById("sceneStyle").value = state.sceneStyle || "auto";
+      document.getElementById("artDensity").value = state.artDensity || PRESETS.deepMarket.artDensity;
+      document.getElementById("storyTitle").value = state.title || "";
+      document.getElementById("zonesInput").value = state.zones || "";
+      document.getElementById("sessionMinutes").value = state.minutes || PRESETS.deepMarket.minutes;
+      document.getElementById("teacherNotes").value = state.teacherNotes || "";
+      document.getElementById("artNotes").value = state.artNotes || "";
+      document.getElementById("endingNotes").value = state.endingNotes || "";
+      document.getElementById("avoidNotes").value = state.avoidNotes || "";
+      const o = state.opts || PRESETS.deepMarket.opts;
+      document.getElementById("optHearts").checked = !!o.hearts;
+      document.getElementById("optItems").checked = !!o.items;
+      document.getElementById("optTwoStep").checked = !!o.twoStep;
+      document.getElementById("optMistakeBook").checked = !!o.mistakeBook;
+      document.getElementById("optAudio").checked = !!o.audio;
+      document.getElementById("optStrictVocab").checked = !!o.strictVocab;
+      renderScenePreview();
+      renderQuests();
+      renderOutput(true);
+    }
+
+    function loadPreset() {
+      const key = document.getElementById("presetSel").value;
+      if (!PRESETS[key]) return;
+      state = structuredClone(PRESETS[key]);
+      saveState();
+      syncFormFromState();
+    }
+
+    function saveState() {
+      state.course = document.getElementById("courseName").value.trim();
+      state.level = document.getElementById("levelTag").value;
+      state.sceneStyle = document.getElementById("sceneStyle").value;
+      state.artDensity = document.getElementById("artDensity").value;
+      state.title = document.getElementById("storyTitle").value.trim();
+      state.zones = document.getElementById("zonesInput").value.trim();
+      state.minutes = document.getElementById("sessionMinutes").value;
+      state.teacherNotes = document.getElementById("teacherNotes").value.trim();
+      state.artNotes = document.getElementById("artNotes").value.trim();
+      state.endingNotes = document.getElementById("endingNotes").value.trim();
+      state.avoidNotes = document.getElementById("avoidNotes").value.trim();
+      state.opts = {
+        hearts: document.getElementById("optHearts").checked,
+        items: document.getElementById("optItems").checked,
+        twoStep: document.getElementById("optTwoStep").checked,
+        mistakeBook: document.getElementById("optMistakeBook").checked,
+        audio: document.getElementById("optAudio").checked,
+        strictVocab: document.getElementById("optStrictVocab").checked
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function saveAndRender() { saveState(); renderScenePreview(); renderOutput(); }
+
+    function resetManualEdit() {
+      manualEdited = false;
+      renderOutput(true);
+    }
+
+    function addQuest() {
+      const zones = (state.zones || "區域一").split(/[,，]/).map(s => s.trim()).filter(Boolean);
+      state.quests.push({
+        zone: zones[state.quests.length % zones.length] || "區域一",
+        npc: `NPC ${state.quests.length + 1}`,
+        role: "主線", qType: "聽辨＋選詞", target: "", pinyin: "", answer: "", distractors: "", rewardItem: "", grammar: ""
+      });
+      saveState(); renderQuests(); renderOutput();
+    }
+
+    function removeQuest(i) {
+      if (state.quests.length <= 1) return;
+      state.quests.splice(i, 1);
+      saveState(); renderQuests(); renderOutput();
+    }
+
+    function updateQuestField(i, field, val) {
+      state.quests[i][field] = val;
+      saveState(); renderOutput();
+    }
+
+    function renderQuests() {
+      const wrap = document.getElementById("questList");
+      wrap.innerHTML = state.quests.map((q, i) => `
+        <div class="quest-item">
+          <div class="quest-head">
+            <span>關卡 ${i + 1}</span>
+            ${state.quests.length > 1 ? `<button type="button" class="btn btn-s btn-sm" onclick="removeQuest(${i})">移除</button>` : ""}
+          </div>
+          <div class="grid-3">
+            <div><label>所屬區域</label><input value="${esc(q.zone)}" oninput="updateQuestField(${i},'zone',this.value)" /></div>
+            <div><label>NPC 名稱</label><input value="${esc(q.npc)}" oninput="updateQuestField(${i},'npc',this.value)" /></div>
+            <div>
+              <label>定位與題型</label>
+              <select onchange="updateQuestField(${i},'qType',this.value)">
+                ${["聽辨＋選詞","句型重組","情境判斷","二段式綜合"].map(t => `<option ${q.qType===t?"selected":""}>${t}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-top:8px;">
+            <div><label>目標詞彙／句型</label><input value="${esc(q.target)}" oninput="updateQuestField(${i},'target',this.value)" /></div>
+            <div><label>拼音提示</label><input value="${esc(q.pinyin)}" oninput="updateQuestField(${i},'pinyin',this.value)" /></div>
+            <div><label>獲得道具／線索</label><input value="${esc(q.rewardItem)}" oninput="updateQuestField(${i},'rewardItem',this.value)" /></div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div><label>正確答案</label><input value="${esc(q.answer)}" oninput="updateQuestField(${i},'answer',this.value)" /></div>
+            <div><label>干擾選項（逗號分隔）</label><input value="${esc(q.distractors)}" oninput="updateQuestField(${i},'distractors',this.value)" /></div>
+          </div>
+          <div style="margin-top:8px;">
+            <label>語法說明與解鎖條件</label>
+            <input value="${esc(q.grammar)}" oninput="updateQuestField(${i},'grammar',this.value)" />
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openBatchModal(show = true) { document.getElementById("batchBox").style.display = show ? "block" : "none"; }
+
+    function applyBatch() {
+      const lines = document.getElementById("batchText").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) return;
+      state.quests = lines.map((line, i) => {
+        const p = line.split(/[|｜]/).map(s => s.trim());
+        return {
+          zone: p[0] || "區域一", npc: p[1] || `NPC ${i + 1}`, role: p[2] || "主線",
+          qType: p[3] || "聽辨＋選詞", target: p[4] || "", pinyin: p[5] || "",
+          answer: p[6] || "", distractors: p[7] || "", rewardItem: p[8] || "", grammar: p[9] || ""
+        };
+      });
+      openBatchModal(false); saveState(); renderQuests(); renderOutput();
+    }
+
+    function validateQuests() {
+      const sc = getActiveScene();
+      const issues = [];
+      state.quests.forEach((q, i) => {
+        if (!q.target.trim()) issues.push(`第 ${i + 1} 關缺目標`);
+        if (!q.answer.trim()) issues.push(`第 ${i + 1} 關缺正解`);
+      });
+      const box = document.getElementById("validationBox");
+      box.textContent = issues.length
+        ? `提醒：${issues.join("、")}。`
+        : `情境匹配「${sc.label}」｜${state.quests.length} 個 NPC 任務｜含自動結局與教師微調欄位。`;
+    }
+
+    function setMode(m) {
+      outputMode = m;
+      manualEdited = false;
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === `tab-${m}`));
+      renderOutput(true);
+    }
+
+    function buildQuestSpecs() {
+      return state.quests.map((q, i) => {
+        const dists = (q.distractors || "").split(/[,，]/).map(s => s.trim()).filter(Boolean);
+        return [
+          `### Quest Q${i + 1}（${q.zone || "主地圖"}・${q.npc || `NPC ${i + 1}`}｜${q.role || "主線"}｜${q.qType}）`,
+          `- 目標：${q.target || "（待填）"}（拼音：${q.pinyin || "無"}）`,
+          `- 獨立選項池（需各自洗牌）：正解「${q.answer || "（待填）"}」｜干擾「${dists.join(" / ") || "依初級難度補 2–3 項"}」`,
+          `- 獎勵道具：${q.rewardItem || "線索徽章"}`,
+          `- 教學提示／解鎖條件：${q.grammar || "答對解鎖並記錄進度"}`
+        ].join("\n");
+      }).join("\n\n");
+    }
+
+    function renderOutput(force = false) {
+      validateQuests();
+      if (manualEdited && !force) return;
+      const o = state.opts || {};
+      const sc = getActiveScene();
+      const zones = (state.zones || "主地圖").split(/[,，]/).map(s => s.trim()).filter(Boolean);
+
+      if (outputMode === "json") {
+        document.getElementById("promptOutput").value = JSON.stringify({ ...state, zones, sceneTheme: sc, endingRequired: true }, null, 2);
+        return;
+      }
+
+      if (outputMode === "art") {
+        document.getElementById("promptOutput").value = [
+          `請為「${state.title || "華語闖關"}」建立高沉浸像素美編與 UI 系統（${sc.label}）：`,
+          `- 色票與光影：${sc.palette}`,
+          `- 場景物件：${sc.props}`,
+          `- 精靈動畫：主角走路 4 幀＋呼吸 idle、NPC 頭頂跳動氣泡、傳送門旋轉粒子、答對螢幕微震與星光特效`,
+          `- 介面質感：圓角木框／羊皮紙對話框、打字機逐字顯示、半透明 HUD、轉場淡入淡出`,
+          state.artNotes ? `- 教師美編微調：${state.artNotes}` : "",
+          state.avoidNotes ? `- 避免事項：${state.avoidNotes}` : ""
+        ].filter(Boolean).join("\n");
+        return;
+      }
+
+      const customLines = [
+        state.teacherNotes ? `- 教學巧思／互動微調：${state.teacherNotes}` : "",
+        state.artNotes ? `- 美編／畫面微調：${state.artNotes}` : "",
+        state.endingNotes ? `- 結局收尾想法：${state.endingNotes}` : "",
+        state.avoidNotes ? `- 禁用／避雷限制：${state.avoidNotes}` : ""
+      ].filter(Boolean);
+
+      document.getElementById("promptOutput").value = [
+        `# 任務：生成高沉浸、精緻美編的繁體中文「像素故事闖關華語 RPG」`,
+        ``,
+        `## 1. 交付與技術規格`,
+        `- 單檔 HTML/CSS/JS（無後端、可放 GitHub Pages），Canvas 像素渲染（支援 WASD／方向鍵／螢幕搖桿與空白鍵互動）。`,
+        `- 預計遊玩時長：${state.minutes}｜教材出處：${state.course || "自訂"}｜程度：${state.level}。`,
+        `- 語音：${o.audio ? "整合 Web Speech API（zh-TW）朗讀目標詞彙、例句與 NPC 提示。" : "可選。"}`,
+        ``,
+        `## 2. 情境美編與沉浸呈現`,
+        `- **匹配情境**：${sc.label}（${sc.isAuto ? "依課程自動推薦" : "教師指定"}）`,
+        `- **美術精細度**：${state.artDensity}`,
+        `- **色票與氛圍**：${sc.palette}`,
+        `- **環境物件與層次**：${sc.props}；搭配遠景層次、燈籠／窗光光暈、角色走路動畫幀、NPC 互動氣泡、答對粒子特效與轉場淡入淡出。`,
+        `- **UI 質感**：採用呼應情境的邊框與對話面板（打字機逐字呈現、清楚拼音與重點字高亮），避免廉價純色方塊或擠爆的按鈕。`,
+        ``,
+        `## 3. 教師自訂微調與想法（優先尊重）`,
+        customLines.length ? customLines.join("\n") : "- 依上方預設規格生成，保留彈性調整空間。",
+        ``,
+        `## 4. 世界觀、地圖與 RPG 循環`,
+        `- 故事：${state.title || "華語探險"}`,
+        `- 多區域地圖：${zones.join("、")}。區域之間設有傳送門；玩家可自由探索支線 NPC 拿道具、到「複習站」回血再挑戰守門 NPC。`,
+        `- 生命與連擊：${o.hearts ? "初始 5 顆心，答錯扣 1 心並顯示語法診斷；答對累積連擊倍率。歸零時可進入「3 題快速複習站」恢復 2 顆心。" : "無扣血限制，採進度解鎖制。"}`,
+        `- 道具與門禁：${o.items ? "背包顯示收集到的道具／線索，最終守門關卡需檢核前置道具或完成度。" : "完成前置 NPC 即可解鎖。"}`,
+        `- 題型變化：${o.twoStep ? "除單選外，需包含「詞塊點選重組」或「先聽辨再選句」二段式互動。" : "以互動對話選擇為主。"}`,
+        ``,
+        `## 5. 防超綱與資料完整性`,
+        `- ${o.strictVocab ? "嚴格限制在所列詞彙與語法範圍，不自行新增超綱生詞。" : "可適度補充情境詞彙。"}`,
+        `- 每個關卡的選項陣列必須獨立綁定該關卡，各自洗牌，不得出現跨關串題或「選項A/正確答案」佔位字樣。`,
+        ``,
+        `## 6. 區域與 NPC 任務清單`,
+        buildQuestSpecs(),
+        ``,
+        `## 7. 結局畫面、分級與防卡關保底（必填）`,
+        `- **自動觸發結局**：當 solvedQuestIds.length === quests.length（或玩家在最終關卡答對後）必須立即彈出全螢幕結局覆蓋層（Modal），不可只改進度文字或停留在 Canvas 地圖。`,
+        `- **結局內容**：故事大結局收尾文案、依準確率與剩餘愛心計算通關評等（S／A／B）、最終分數、最高連擊、本課重點句型複習卡。`,
+        `- **錯題與匯出**：${o.mistakeBook ? "列出錯題本清單並提供「下載學習紀錄（JSON／TXT）」按鈕，方便教師批改與學生複習。" : "提供複習摘要與重點句型清單。"}`,
+        `- **重玩與除錯保底**：提供「再玩一次」按鈕（完整重置 phase、hp、score、combo、inventory、solvedQuestIds、mistakes），並於 HUD 保留「檢視結局」按鈕方便教師展示。`
+      ].join("\n");
+    }
+
+    function copyPrompt() {
+      navigator.clipboard?.writeText(document.getElementById("promptOutput").value).catch(() => {});
+      const t = document.getElementById("copyToast");
+      t.textContent = "已複製 Prompt";
+      setTimeout(() => { t.textContent = ""; }, 2000);
+    }
+
+    function downloadPrompt() {
+      const ext = outputMode === "json" ? "json" : "md";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([document.getElementById("promptOutput").value], { type: "text/plain;charset=utf-8" }));
+      a.download = `pixel-rpg-prompt.${ext}`;
+      a.click();
+    }
+
+    function importJson(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          if (Array.isArray(d.quests)) { state = { ...state, ...d }; saveState(); syncFormFromState(); }
+        } catch { alert("JSON 格式不符"); }
+      };
+      r.readAsText(f, "utf-8");
+      e.target.value = "";
+    }
+
+    function exportJson() {
+      saveState();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "tool08_rpg_spec.json";
+      a.click();
+    }
+
+    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    syncFormFromState();
+  </script>
+</body>
+</html>
