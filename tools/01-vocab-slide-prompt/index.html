@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生詞簡報製作提示詞生成器｜華語備課工作檯</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #b91c1c;
+      --accent-hover: #991b1b;
+      --accent-soft: #fef2f2;
+      --info-bg: #eff6ff;
+      --info-border: #2563eb;
+      --info-text: #1e3a8a;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .back-link {
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .back-link:hover { background: var(--surface-alt); }
+
+    .container {
+      max-width: 1280px;
+      margin: 20px auto 60px;
+      padding: 0 20px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.06fr 1.14fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.04rem;
+      font-weight: 700;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .anchor-bar {
+      background: var(--info-bg);
+      border-left: 4px solid var(--info-border);
+      color: var(--info-text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .hint-inline {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.1);
+    }
+
+    textarea.text-box {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    textarea.list-box {
+      min-height: 108px;
+      resize: vertical;
+    }
+
+    .vocab-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.82rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .chip input { margin: 0; accent-color: var(--accent); }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+
+    .check-item input { accent-color: var(--accent); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .output-area {
+      width: 100%;
+      min-height: 740px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      resize: vertical;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="brand-title">生詞簡報製作提示詞生成器</h1>
+        <p class="brand-sub">支援單一生詞深度微循環，也可勾選整課／多個生詞批次生成簡報提示詞</p>
+      </div>
+      <a class="back-link" href="../../index.html">← 回備課首頁</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="layout">
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>教材與生詞設定</span>
+            <div class="mode-switch" role="tablist">
+              <button type="button" id="modeSingleBtn" class="mode-btn active" onclick="setMode('single')">單一生詞</button>
+              <button type="button" id="modeBatchBtn" class="mode-btn" onclick="setMode('batch')">整課／多詞批次</button>
+            </div>
+          </div>
+
+          <div class="toolbar-strip">
+            <label class="btn-outline" style="margin:0;">
+              匯入 JSON
+              <input type="file" id="jsonInput" accept=".json,application/json" style="display:none;" onchange="importJson(event)" />
+            </label>
+            <label class="btn-outline" style="margin:0;">
+              匯入 TXT 課文
+              <input type="file" id="txtInput" accept=".txt,text/plain" style="display:none;" onchange="importTxt(event)" />
+            </label>
+            <button type="button" class="btn-outline" onclick="saveAsNewLesson()">存為新課次</button>
+            <button type="button" class="btn-outline" onclick="exportJson()">匯出 JSON</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="lessonSelect">選擇冊課</label>
+              <select id="lessonSelect" onchange="onLessonChange()"></select>
+            </div>
+            <div class="field">
+              <label for="levelSelect">難度等級</label>
+              <select id="levelSelect" onchange="updatePrompt()">
+                <option value="TBCL 1（準 A1）">TBCL 1（準 A1）</option>
+                <option value="TBCL 2（A1–A2）">TBCL 2（A1–A2）</option>
+                <option value="TBCL 3–4（A2–B1）">TBCL 3–4（A2–B1）</option>
+                <option value="TBCL 5 以上（B1+ 中高級）">TBCL 5 以上（B1+ 中高級）</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="anchorBar" class="anchor-bar">
+            難度錨點：第一冊 第一課：歡迎你來台灣！｜TBCL 1（準 A1）
+          </div>
+
+          <div class="field">
+            <label for="lessonText">課文 <span class="hint-inline">（可匯入或直接修改）</span></label>
+            <textarea id="lessonText" class="text-box" oninput="updatePrompt()"></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="vocabListBox">生詞 <span class="hint-inline">（一行一個）</span></label>
+              <textarea id="vocabListBox" class="list-box" oninput="syncVocabSelection()"></textarea>
+            </div>
+            <div class="field">
+              <label for="grammarListBox">語法點 <span class="hint-inline">（一行一個，供例句控制）</span></label>
+              <textarea id="grammarListBox" class="list-box" oninput="updatePrompt()"></textarea>
+            </div>
+          </div>
+
+          <div id="singleControls">
+            <div class="grid-2">
+              <div class="field">
+                <label for="focusWord">本輪要製作簡報的生詞</label>
+                <select id="focusWord" onchange="updatePrompt()"></select>
+              </div>
+              <div class="field">
+                <label for="posSelect">詞性</label>
+                <select id="posSelect" onchange="onPosChange()">
+                  <option value="具體名詞" data-slides="2">具體名詞</option>
+                  <option value="核心主動詞" data-slides="4">核心主動詞</option>
+                  <option value="形容詞" data-slides="3">形容詞</option>
+                  <option value="副詞" data-slides="3">副詞</option>
+                  <option value="方位詞" data-slides="3">方位詞</option>
+                  <option value="量詞" data-slides="2">量詞</option>
+                  <option value="介詞" data-slides="3">介詞</option>
+                  <option value="連接詞" data-slides="3">連接詞</option>
+                  <option value="能願動詞" data-slides="3">能願動詞</option>
+                  <option value="被動認讀詞" data-slides="1">被動認讀詞</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="slideCount">本詞投影片張數（1～4 張）</label>
+              <select id="slideCount" onchange="updatePrompt()">
+                <option value="1">1 張（精簡呈現＋理解辨識）</option>
+                <option value="2" selected>2 張（情境理解＋搭配／操練）</option>
+                <option value="3">3 張（情境理解＋控制操練＋情境應用）</option>
+                <option value="4">4 張（完整 P-C-D-P-E 微循環＋適度延伸）</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="batchControls" class="hidden">
+            <div class="field">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <label style="margin:0;">勾選要一起生成的生詞 <span id="selectedCountLabel" class="hint-inline"></span></label>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn-outline" onclick="toggleAllChips(true)">全選本課</button>
+                  <button type="button" class="btn-outline" onclick="toggleAllChips(false)">清空</button>
+                </div>
+              </div>
+              <div id="vocabChips" class="vocab-chips"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="batchSize">每批生詞數（防 LLM 輸出截斷）</label>
+                <select id="batchSize" onchange="updatePrompt()">
+                  <option value="all">整課一次列全批</option>
+                  <option value="4">每批 4 詞</option>
+                  <option value="6" selected>每批 6 詞</option>
+                  <option value="8">每批 8 詞</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="perWordSlides">每詞預設投影片張數</label>
+                <select id="perWordSlides" onchange="updatePrompt()">
+                  <option value="1-2">依詞性彈性（1～2 張）</option>
+                  <option value="2" selected>每詞 2 張（課文錨定＋情境遷移）</option>
+                  <option value="2-4">依詞性彈性（2～4 張微循環）</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>簡報呈現規則</label>
+            <div class="check-row">
+              <label class="check-item">
+                <input type="checkbox" id="optAnim" checked onchange="updatePrompt()" />
+                <span>點擊依序出現（禁花俏特效）</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optColor" checked onchange="updatePrompt()" />
+                <span>固定色碼標示生詞／搭配／替換</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optVisual" checked onchange="updatePrompt()" />
+                <span>低歧義視覺（對比／時間軸／問句）</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optReviewSlide" checked onchange="updatePrompt()" />
+                <span>批次尾端附複習／鞏固頁</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optWorkstation" checked onchange="updatePrompt()" />
+                <span>含視覺PROMPT與教師備忘錄</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" class="btn-primary" onclick="updatePrompt()">生成提示詞</button>
+            <button type="button" class="btn-secondary" onclick="copyPrompt()">複製提示詞</button>
+            <button type="button" class="btn-secondary" onclick="downloadPrompt()">下載 .txt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="outputTitle">生詞簡報提示詞（單一生詞模式）</span>
+          <span id="copyStatus" style="font-size:0.82rem;color:#b91c1c;font-weight:600;"></span>
+        </div>
+        <textarea id="promptOutput" class="output-area" readonly></textarea>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let currentMode = "single";
+    let selectedBatchWords = new Set();
+
+    let lessons = [
+      {
+        title: "第一冊 第一課：歡迎你來台灣！",
+        level: "TBCL 1（準 A1）",
+        text: "明華：請問你是陳月美小姐嗎？\n月美：是的。謝謝你來接我們。\n明華：不客氣，我是李明華。\n月美：這是王先生。\n開文：你好，我姓王，叫開文。\n明華：你們好，歡迎你們來台灣。",
+        vocab: ["先生", "你好", "姓", "叫", "你們", "歡迎", "台灣", "客氣"],
+        grammar: ["問句：您貴姓？／嗎", "肯定回答"]
+      },
+      {
+        title: "第一冊 第二課：我的家人",
+        level: "TBCL 1（準 A1）",
+        text: "安同：月美，這是誰？\n月美：這是我爸爸、媽媽，還有我弟弟。\n安同：你們家有幾個人？\n月美：我們家有五個人：爸爸、媽媽、哥哥、弟弟和我。你有沒有兄弟姐妹？\n安同：我沒有弟弟，也沒有妹妹，只有一個姐姐。",
+        vocab: ["家人", "爸爸", "媽媽", "哥哥", "姐姐", "弟弟", "妹妹", "有", "沒有"],
+        grammar: ["有／沒有句型", "量詞（個／口）"]
+      },
+      {
+        title: "第一冊 第三課：週末做什麼？",
+        level: "TBCL 1（準 A1）",
+        text: "安同：田中，你喜歡聽音樂嗎？\n田中：我不喜歡聽音樂。我喜歡運動。\n安同：你喜歡打網球嗎？\n田中：我不喜歡打網球。\n安同：你喜歡做什麼？\n田中：打棒球和游泳，你呢？\n安同：我常打籃球，也常踢足球。\n田中：我覺得踢足球很好玩。\n安同：明天是週末，我們早上去踢足球，怎麼樣？\n田中：好啊！",
+        vocab: ["覺得", "好玩", "明天", "週末", "早上", "怎麼樣", "好啊", "常常"],
+        grammar: ["時間詞的位置", "主題句", "副詞順序：也／都"]
+      }
+    ];
+
+    const posRules = {
+      "具體名詞": "以清楚實物或情境圖建立概念，同步帶出常用量詞與日常動作搭配。",
+      "核心主動詞": "以情境或對比建立動作與語意連結，安排搭配替換與對話應用，並視程度銜接否定／疑問或補語。",
+      "形容詞": "善用反義或程度對比建立語意邊界，並提醒句法位置與程度副詞使用習慣。",
+      "副詞": "避免單張模糊照片造成歧義，改用時間軸、月曆或連續對比呈現頻率／時間／程度與句中位置。",
+      "方位詞": "結合空間位置、實物或情境圖建立空間概念，透過『在哪裡』等提問與替換練習。",
+      "量詞": "與高頻名詞同步配對呈現，練習『數詞＋量詞＋名詞』替換，不孤立背量詞表。",
+      "介詞": "放入完整句型與事件脈絡中呈現，說明介詞結構的功能與位置。",
+      "連接詞": "先呈現前後短句或情境，再依序加入連接詞呈現因果、轉折或條件等邏輯關係。",
+      "能願動詞": "結合能力、意願、許可或需要等生活情境呈現語用差異，練習肯定、否定與正反問句。",
+      "被動認讀詞": "精簡版面，聚焦情境理解、字形與讀音辨識，不拉長產出操練。"
+    };
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("modeSingleBtn").classList.toggle("active", mode === "single");
+      document.getElementById("modeBatchBtn").classList.toggle("active", mode === "batch");
+      document.getElementById("singleControls").classList.toggle("hidden", mode !== "single");
+      document.getElementById("batchControls").classList.toggle("hidden", mode !== "batch");
+      document.getElementById("outputTitle").textContent =
+        mode === "single" ? "生詞簡報提示詞（單一生詞模式）" : "生詞簡報提示詞（整課／多詞批次模式）";
+      updatePrompt();
+    }
+
+    function initLessons(index = 0) {
+      const sel = document.getElementById("lessonSelect");
+      sel.innerHTML = lessons.map((l, i) =>
+        `<option value="${i}" ${i === index ? "selected" : ""}>${esc(l.title)}</option>`
+      ).join("");
+      loadLesson(index);
+    }
+
+    function loadLesson(index) {
+      const l = lessons[index];
+      if (!l) return;
+      document.getElementById("levelSelect").value = l.level || "TBCL 1（準 A1）";
+      document.getElementById("lessonText").value = l.text || "";
+      document.getElementById("vocabListBox").value = (l.vocab || []).join("\n");
+      document.getElementById("grammarListBox").value = (l.grammar || []).join("\n");
+      selectedBatchWords = new Set(l.vocab || []);
+      syncVocabSelection();
+    }
+
+    function onLessonChange() {
+      loadLesson(parseInt(document.getElementById("lessonSelect").value, 10));
+    }
+
+    function getVocabLines() {
+      return document.getElementById("vocabListBox").value
+        .split(/\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function syncVocabSelection() {
+      const lines = getVocabLines();
+      const list = lines.length ? lines : ["目標生詞"];
+
+      const focusSel = document.getElementById("focusWord");
+      const prevFocus = focusSel.value;
+      focusSel.innerHTML = list.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join("");
+      if (list.includes(prevFocus)) focusSel.value = prevFocus;
+
+      const filtered = new Set(Array.from(selectedBatchWords).filter(w => lines.includes(w)));
+      if (filtered.size === 0 && lines.length > 0) {
+        lines.forEach(w => filtered.add(w));
+      }
+      selectedBatchWords = filtered;
+      renderChips(lines);
+      updatePrompt();
+    }
+
+    function renderChips(lines) {
+      const box = document.getElementById("vocabChips");
+      document.getElementById("selectedCountLabel").textContent = `（已選 ${selectedBatchWords.size} / ${lines.length} 詞）`;
+      if (!lines.length) {
+        box.innerHTML = `<span class="hint-inline">請先在左側「生詞」欄位輸入詞彙。</span>`;
+        return;
+      }
+      box.innerHTML = lines.map(w => {
+        const checked = selectedBatchWords.has(w);
+        return `
+          <label class="chip ${checked ? "selected" : ""}">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleChip('${escJs(w)}', this.checked)" />
+            <span>${esc(w)}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function toggleChip(word, checked) {
+      if (checked) selectedBatchWords.add(word);
+      else selectedBatchWords.delete(word);
+      renderChips(getVocabLines());
+      updatePrompt();
+    }
+
+    function toggleAllChips(selectAll) {
+      const lines = getVocabLines();
+      selectedBatchWords = selectAll ? new Set(lines) : new Set();
+      renderChips(lines);
+      updatePrompt();
+    }
+
+    function onPosChange() {
+      const posSel = document.getElementById("posSelect");
+      const s = posSel.options[posSel.selectedIndex].dataset.slides;
+      if (s) document.getElementById("slideCount").value = s;
+      updatePrompt();
+    }
+
+    function buildCommonRules() {
+      const rules = [];
+      if (document.getElementById("optAnim").checked) {
+        rules.push("- 每頁資訊依教學步驟點擊出現，只用簡單出現或淡入，避免旋轉、飛入、閃爍等干擾特效。");
+      }
+      if (document.getElementById("optColor").checked) {
+        rules.push("- 全套簡報維持一致顏色分工（如目標生詞、搭配、替換槽位各自固定顏色）。");
+      }
+      if (document.getElementById("optVisual").checked) {
+        rules.push("- 圖片需凸顯目標語意、降低歧義；抽象詞或易混淆概念請用對比圖、時間軸或引導問句。");
+      }
+      if (document.getElementById("optWorkstation").checked) {
+        rules.push("- 每張投影片請附上「視覺PROMPT（具體畫面描述）」與「教師備忘錄（至少 2 句提問或互動提示）」。");
+      }
+      return rules.join("\n");
+    }
+
+    function updatePrompt() {
+      const lessonTitle = document.getElementById("lessonSelect").selectedOptions[0]?.textContent || "自訂課次";
+      const level = document.getElementById("levelSelect").value;
+      document.getElementById("anchorBar").textContent = `難度錨點：${lessonTitle} ｜ ${level}`;
+
+      const text = document.getElementById("lessonText").value.trim();
+      const allVocab = getVocabLines();
+      const grammarLines = document.getElementById("grammarListBox").value.split(/\n/).map(s => s.trim()).filter(Boolean);
+      const commonRules = buildCommonRules();
+      const addReview = document.getElementById("optReviewSlide").checked;
+
+      if (currentMode === "single") {
+        const word = document.getElementById("focusWord").value || "目標生詞";
+        const pos = document.getElementById("posSelect").value;
+        const slides = document.getElementById("slideCount").value;
+
+        document.getElementById("promptOutput").value = `你是一位資深的對外華語（L2）教學設計師，以「投影片作為教學節點」設計生詞教學簡報腳本。請依據以下課文、生詞與語法點，為「單一生詞：${word}」規劃 ${slides} 張投影片。
+
+【教材資訊】
+- 課次與難度錨點：${lessonTitle}（${level}）
+- 本課生詞清單：${allVocab.length ? allVocab.join("、") : "未指定"}
+- 本課語法點參考：${grammarLines.length ? grammarLines.join("、") : "無"}
+- 課文：
+${text || "（未填寫課文）"}
+
+【本詞設定】
+- 生成模式：單一生詞深度微循環
+- 目標生詞：${word}
+- 詞性：${pos}（${posRules[pos] || "依詞性與情境設計教學。"}）
+- 投影片張數：${slides} 張（依詞彙特性與教學目標彈性配置）
+
+【教學設計要求】
+- 採用單詞微循環（Presentation 呈現 → Comprehension 理解 → Drill 操練 → Practice 應用 → Extension 延伸），完成本詞必要循環再進下一詞，避免一次灌輸過多生詞。
+- 例句簡短自然，除目標生詞外，其餘詞彙與句型盡量控制在本課與已學範圍內，不任意引入超綱內容。
+- 操練與應用從高控制跟讀／替換逐步過渡到情境對話，並給出適度、不超載的延伸建議。
+${commonRules}
+${addReview ? "- 最後一張可附上本詞快速檢核／複習小節點。" : ""}
+
+【輸出格式】
+請依序輸出 ${slides} 張投影片的教學節點規劃（標明微循環階段、畫面內容、引導問句、操練／應用方式與延伸建議）。`;
+      } else {
+        const chosen = allVocab.filter(w => selectedBatchWords.has(w));
+        const targetList = chosen.length ? chosen : allVocab;
+        const batchSizeVal = document.getElementById("batchSize").value;
+        const perWordSlides = document.getElementById("perWordSlides").value;
+
+        let batches = [targetList];
+        if (batchSizeVal !== "all" && targetList.length > 0) {
+          const size = parseInt(batchSizeVal, 10);
+          batches = [];
+          for (let i = 0; i < targetList.length; i += size) {
+            batches.push(targetList.slice(i, i + size));
+          }
+        }
+
+        const batchSummary = batches.map((grp, i) =>
+          `- 第 ${i + 1} 批（${grp.length} 詞）：${grp.join("、")}`
+        ).join("\n");
+
+        document.getElementById("promptOutput").value = `你是一位資深的對外華語（L2）教學設計師，以「投影片作為教學節點」設計生詞教學簡報腳本。請依據以下課文、生詞與語法點，為「整課／多詞批次（共 ${targetList.length} 詞）」規劃分批生詞教學簡報腳本。
+
+【教材資訊】
+- 課次與難度錨點：${lessonTitle}（${level}）
+- 本課完整生詞清單：${allVocab.length ? allVocab.join("、") : "未指定"}
+- 本課語法點參考：${grammarLines.length ? grammarLines.join("、") : "無"}
+- 課文：
+${text || "（未填寫課文）"}
+
+【批次生成設定】
+- 生成模式：整課／多詞批次生成
+- 本次納入詞彙（${targetList.length} 詞）：${targetList.length ? targetList.join("、") : "未勾選"}
+- 每詞投影片配置：${perWordSlides}
+- 分批規劃：
+${batchSummary || "- 未分批"}
+
+【教學設計要求】
+- 避免「一次教完所有生詞再統一練習」的灌輸模式；每一批內以「隨教隨練」節奏逐詞完成必要微循環（呈現／理解 → 操練／應用），再進入下一個生詞。
+- 例句簡短自然，優先使用本課與已學詞彙，不任意引入超綱生詞或未學語法。
+${commonRules}
+${addReview ? "- 每一批結束後，請各加 1～2 張複習／鞏固頁（如快問快答、看圖選詞或填空）。" : ""}
+
+【輸出格式】
+請依批次逐一輸出簡報腳本（標明批次編號、詞彙、Slide 編號、畫面內容、引導問句與操練方式）；若詞數較多，請確保每批完整不截斷。`;
+      }
+    }
+
+    function importJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const raw = JSON.parse(reader.result);
+          const arr = Array.isArray(raw) ? raw : (Array.isArray(raw.lessons) ? raw.lessons : null);
+          if (!arr || !arr.length) {
+            alert("JSON 需為課次陣列或包含 lessons 的物件。");
+            return;
+          }
+          lessons = arr.map((item, i) => ({
+            title: item.title || `匯入課次 ${i + 1}`,
+            level: item.level || item.anchor || "TBCL 1（準 A1）",
+            text: item.text || "",
+            vocab: Array.isArray(item.vocab) ? item.vocab : String(item.vocab || "").split(/[,、\n]/).map(s => s.trim()).filter(Boolean),
+            grammar: Array.isArray(item.grammar) ? item.grammar : String(item.grammar || "").split(/[,、\n]/).map(s => s.trim()).filter(Boolean)
+          }));
+          initLessons(0);
+          alert(`已匯入 ${lessons.length} 課資料！`);
+        } catch {
+          alert("JSON 格式有誤，請檢查後再試。");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+      e.target.value = "";
+    }
+
+    function importTxt(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const content = String(reader.result || "").trim();
+        if (!content) return;
+        const name = file.name.replace(/\.txt$/i, "") || `匯入課文_${lessons.length + 1}`;
+        lessons.push({
+          title: name,
+          level: document.getElementById("levelSelect").value,
+          text: content,
+          vocab: getVocabLines(),
+          grammar: document.getElementById("grammarListBox").value.split(/\n/).map(s => s.trim()).filter(Boolean)
+        });
+        initLessons(lessons.length - 1);
+      };
+      reader.readAsText(file, "utf-8");
+      e.target.value = "";
+    }
+
+    function saveAsNewLesson() {
+      const title = prompt("請輸入課次名稱：", "第一冊 第四課：請問一共多少錢？");
+      if (!title || !title.trim()) return;
+      lessons.push({
+        title: title.trim(),
+        level: document.getElementById("levelSelect").value,
+        text: document.getElementById("lessonText").value,
+        vocab: getVocabLines(),
+        grammar: document.getElementById("grammarListBox").value.split(/\n/).map(s => s.trim()).filter(Boolean)
+      });
+      initLessons(lessons.length - 1);
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(lessons, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lessons.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyPrompt() {
+      const out = document.getElementById("promptOutput");
+      out.select();
+      navigator.clipboard?.writeText(out.value).catch(() => document.execCommand("copy"));
+      const st = document.getElementById("copyStatus");
+      st.textContent = "已複製";
+      setTimeout(() => { st.textContent = ""; }, 2000);
+    }
+
+    function downloadPrompt() {
+      const suffix = currentMode === "single"
+        ? (document.getElementById("focusWord").value || "vocab") + "_single_prompt.txt"
+        : "lesson_batch_prompt.txt";
+      const blob = new Blob([document.getElementById("promptOutput").value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = suffix;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function escJs(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    initLessons(0);
+  </script>
+</body>
+</html>
