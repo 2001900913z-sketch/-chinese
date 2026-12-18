@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聽辨與聲調對比練習器（06）</title>
+  <style>
+    :root {
+      --bg: #f5f7fa; --surface: #fff; --soft: #f0fdfa; --text: #1e293b;
+      --muted: #64748b; --border: #e2e8f0; --accent: #0f766e;
+      --ok: #dcfce7; --ok-t: #166534; --bad: #fee2e2; --bad-t: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); }
+    .top { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; }
+    .top-in { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .top h1 { margin: 0; font-size: 1.2rem; }
+    .back { text-decoration: none; color: var(--text); border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 8px; font-size: .85rem; font-weight: 600; }
+    .wrap { max-width: 1120px; margin: 22px auto 60px; padding: 0 18px; display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 880px) { .wrap { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    label { display: block; font-size: .88rem; font-weight: 700; margin-bottom: 6px; }
+    select, input, textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: .92rem; font-family: inherit; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
+    .chip { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 999px; padding: 4px 10px; font-size: .82rem; cursor: pointer; }
+    .chip.active { border-color: var(--accent); background: var(--soft); color: var(--accent); font-weight: 700; }
+    .btn { border: none; border-radius: 9px; padding: 9px 14px; font-size: .9rem; font-weight: 700; cursor: pointer; }
+    .btn-p { background: var(--accent); color: #fff; }
+    .btn-s { background: #e2e8f0; color: var(--text); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .stage { background: var(--soft); border: 1px solid #99f6e4; border-radius: 14px; padding: 24px; text-align: center; margin-bottom: 16px; }
+    .word { font-size: 2.6rem; font-weight: 800; letter-spacing: .08em; margin: 6px 0; }
+    .pinyin { color: var(--muted); min-height: 1.5em; margin-bottom: 14px; }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .opt { padding: 14px; border: 1.5px solid #cbd5e1; border-radius: 11px; background: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; text-align: left; }
+    .opt.ok { background: var(--ok); color: var(--ok-t); border-color: #22c55e; }
+    .opt.bad { background: var(--bad); color: var(--bad-t); border-color: #ef4444; }
+    .msg { padding: 10px 14px; border-radius: 9px; background: #f8fafc; border: 1px solid var(--border); font-size: .9rem; }
+    details { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+    summary { cursor: pointer; font-size: .86rem; font-weight: 700; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <h1>聽辨與聲調對比練習器（06）</h1>
+      <a class="back" href="../../index.html">← 回備課首頁</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <label for="lessonSel">1. 選擇課次（自動切換題目）</label>
+      <select id="lessonSel" onchange="selectLesson()"></select>
+      <div id="chips" class="chips"></div>
+
+      <label for="quickAdd">2. 快速加詞（每行一個，可加拼音如：芒果 xī guā）</label>
+      <textarea id="quickAdd" rows="3" placeholder="清淨 qīng jìng&#10;芒果 máng guǒ"></textarea>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-p" onclick="addQuickWords()">加入本課並練習</button>
+        <button class="btn btn-s" onclick="resetCurrentLesson()">重設本課</button>
+      </div>
+
+      <details>
+        <summary>進階：匯入／匯出 JSON</summary>
+        <div class="row" style="margin-top:10px;">
+          <label class="btn btn-s" style="margin:0;">匯入 JSON <input type="file" accept=".json" hidden onchange="importJson(event)" /></label>
+          <button class="btn btn-s" onclick="exportJson()">匯出 JSON</button>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span id="meta" style="color:var(--muted);font-size:.9rem;">第 1 / 4 題｜答對 0</span>
+        <label style="margin:0;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="showPinyin" onchange="render()" /> 顯示拼音
+        </label>
+      </div>
+
+      <div class="stage">
+        <div style="font-size:.82rem;color:var(--accent);font-weight:700;">聽音選正確拼音／聲調</div>
+        <div id="word" class="word">—</div>
+        <div id="pinyin" class="pinyin"></div>
+        <div class="row" style="justify-content:center;">
+          <button class="btn btn-p" onclick="speak()">🔊 朗讀</button>
+          <button class="btn btn-s" onclick="shuffle()">🔀 洗牌</button>
+        </div>
+      </div>
+
+      <div id="opts" class="opts"></div>
+      <div id="msg" class="msg">先按「朗讀」或直接選一個選項。</div>
+
+      <div class="row" style="justify-content:space-between;margin-top:14px;">
+        <button class="btn btn-s" onclick="move(-1)">← 上一題</button>
+        <button class="btn btn-p" onclick="move(1)">下一題 →</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "tool06_simple_v1";
+    const DEFAULT_LESSONS = [
+      {
+        title: "第1冊 第1課：歡迎你來台灣！",
+        items: [
+          { word: "先生", pinyin: "xiān shēng", note: "一聲＋輕聲／次重音" },
+          { word: "你好", pinyin: "nǐ hǎo", note: "雙三聲變調" },
+          { word: "歡迎", pinyin: "huān yíng", note: "一聲＋二聲" },
+          { word: "客氣", pinyin: "kè qi", note: "四聲＋輕聲" }
+        ]
+      },
+      {
+        title: "第1冊 第2課：我的家人",
+        items: [
+          { word: "家人", pinyin: "jiā rén", note: "一聲＋二聲" },
+          { word: "哥哥", pinyin: "gē ge", note: "重疊詞後字輕聲" },
+          { word: "姐姐", pinyin: "jiě jie", note: "三聲＋輕聲" },
+          { word: "沒有", pinyin: "méi yǒu", note: "否定「有」用沒" }
+        ]
+      },
+      {
+        title: "第1冊 第3課：週末做什麼？",
+        items: [
+          { word: "覺得", pinyin: "jué de", note: "二聲＋輕聲" },
+          { word: "週末", pinyin: "zhōu mò", note: "捲舌 zh＋四聲" },
+          { word: "常常", pinyin: "cháng cháng", note: "捲舌 ch＋二聲" },
+          { word: "怎麼樣", pinyin: "zěn me yàng", note: "詢問意見" }
+        ]
+      }
+    ];
+
+    let lessons = loadLessons();
+    let lIdx = 0, qIdx = 0, score = 0, locked = false, deck = [];
+
+    function loadLessons() {
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(d) && d.length ? d : structuredClone(DEFAULT_LESSONS);
+      } catch { return structuredClone(DEFAULT_LESSONS); }
+    }
+    function saveLessons() { localStorage.setItem(STORAGE_KEY, JSON.stringify(lessons)); }
+
+    function init() {
+      const sel = document.getElementById("lessonSel");
+      sel.innerHTML = lessons.map((l, i) => `<option value="${i}">${esc(l.title)}</option>`).join("");
+      selectLesson();
+    }
+
+    function selectLesson() {
+      lIdx = Number(document.getElementById("lessonSel").value) || 0;
+      deck = [...lessons[lIdx].items];
+      qIdx = 0; score = 0; locked = false;
+      renderChips(); render();
+    }
+
+    function resetCurrentLesson() {
+      lessons[lIdx] = structuredClone(DEFAULT_LESSONS[lIdx] || lessons[lIdx]);
+      saveLessons(); selectLesson();
+    }
+
+    function addQuickWords() {
+      const lines = document.getElementById("quickAdd").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) return;
+      lines.forEach(line => {
+        const [word, ...rest] = line.split(/\s+/);
+        lessons[lIdx].items.push({ word, pinyin: rest.join(" "), note: "自訂詞彙" });
+      });
+      document.getElementById("quickAdd").value = "";
+      saveLessons(); selectLesson();
+    }
+
+    function buildOptions(target) {
+      const pool = lessons.flatMap(l => l.items).map(x => x.pinyin).filter(p => p && p !== target.pinyin);
+      const distractors = [...new Set(pool)].sort(() => Math.random() - .5).slice(0, 3);
+      const fallback = ["yī shēng", "èr shēng", "sān shēng", "sì shēng"];
+      while (distractors.length < 3) {
+        const f = fallback[distractors.length];
+        if (f !== target.pinyin && !distractors.includes(f)) distractors.push(f);
+      }
+      const ans = target.pinyin || "（未標拼音）";
+      return [ans, ...distractors].sort(() => Math.random() - .5).map(v => ({ label: v, ok: v === ans }));
+    }
+
+    function renderChips() {
+      const items = lessons[lIdx].items;
+      document.getElementById("chips").innerHTML = items.map((it, i) =>
+        `<button class="chip ${i === qIdx ? "active" : ""}" onclick="jump(${i})">${esc(it.word)}</button>`
+      ).join("");
+    }
+
+    function jump(i) { qIdx = i; locked = false; renderChips(); render(); }
+
+    function render() {
+      const cur = deck[qIdx];
+      if (!cur) return;
+      document.getElementById("meta").textContent = `第 ${qIdx + 1} / ${deck.length} 題｜答對 ${score}`;
+      document.getElementById("word").textContent = cur.word;
+      document.getElementById("pinyin").textContent = document.getElementById("showPinyin").checked ? (cur.pinyin || "無拼音") : "（已隱藏拼音）";
+
+      const opts = buildOptions(cur);
+      const box = document.getElementById("opts");
+      box.innerHTML = "";
+      opts.forEach(o => {
+        const b = document.createElement("button");
+        b.className = "opt";
+        b.textContent = o.label;
+        b.onclick = () => pick(b, o.ok, cur);
+        box.appendChild(b);
+      });
+      if (!locked) document.getElementById("msg").textContent = "先按「朗讀」或直接選一個選項。";
+    }
+
+    function pick(btn, ok, cur) {
+      if (locked) return;
+      locked = true;
+      document.querySelectorAll(".opt").forEach(b => {
+        if (b.textContent === (cur.pinyin || "（未標拼音）")) b.classList.add("ok");
+        else if (b === btn) b.classList.add("bad");
+      });
+      if (ok) score++;
+      document.getElementById("msg").textContent = ok ? `答對了！${cur.note || ""}` : `正確拼音：${cur.pinyin || "無"}｜${cur.note || ""}`;
+      document.getElementById("meta").textContent = `第 ${qIdx + 1} / ${deck.length} 題｜答對 ${score}`;
+    }
+
+    function move(d) { qIdx = (qIdx + d + deck.length) % deck.length; locked = false; renderChips(); render(); }
+    function shuffle() { deck.sort(() => Math.random() - .5); qIdx = 0; locked = false; renderChips(); render(); }
+    function speak() {
+      const cur = deck[qIdx];
+      if (!cur || !("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(cur.word);
+      u.lang = "zh-TW";
+      speechSynthesis.speak(u);
+    }
+    function exportJson() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(lessons, null, 2)], { type: "application/json" }));
+      a.download = "tool06_lessons.json";
+      a.click();
+    }
+    function importJson(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          if (Array.isArray(d) && d[0]?.items) { lessons = d; saveLessons(); init(); }
+        } catch { alert("JSON 格式不符"); }
+      };
+      r.readAsText(f, "utf-8");
+    }
+    const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    init();
+  </script>
+</body>
+</html>
